@@ -18,7 +18,7 @@ if (Test-Path $f) {
   $nomes = @($nomes | Where-Object { $_ -and $_.Length -gt 3 } | Sort-Object -Unique | Where-Object { $comuns -notcontains $_ })
 }
 $nomes += $env:USERNAME
-$textos = @("$raiz\prototipo-gastos.html") + @(Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Extension -in '.cs', '.ps1', '.manifest', '.txt' } | ForEach-Object FullName)
+$textos = @("$raiz\prototipo-gastos.html") + @(Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Extension -in '.cs', '.ps1', '.manifest', '.txt' } | ForEach-Object FullName) + @(Get-ChildItem "$raiz\celular", "$raiz\github" -Recurse -File | Where-Object { $_.Extension -ne '.png' } | ForEach-Object FullName)
 $achei = foreach ($a in $textos) {
   $t = [regex]::Replace([IO.File]::ReadAllText($a), 'base64,[A-Za-z0-9+/=]+', '')
   foreach ($n in $nomes) { if ($t.IndexOf($n, [StringComparison]::OrdinalIgnoreCase) -ge 0) { "$(Split-Path $a -Leaf): $n" } }
@@ -42,4 +42,6 @@ Copy-Item "$PSScriptRoot\LEIAME.md" "$pub\README.md" -Force
 Copy-Item "$raiz\prototipo-gastos.html" "$pub\codigo" -Force
 Copy-Item "$raiz\icone\*" "$pub\codigo\icone" -Force
 Copy-Item "$PSScriptRoot\*" "$pub\codigo\programa" -Recurse -Force
+Copy-Item "$raiz\celular" "$pub\codigo" -Recurse -Force
+New-Item -ItemType Directory -Force "$pub\.github\workflows" | Out-Null; Copy-Item "$raiz\github\android.yml" "$pub\.github\workflows" -Force
 Get-ChildItem $pub -Recurse -File | ForEach-Object { "$($_.Length) $($_.FullName.Substring($pub.Length + 1))" }

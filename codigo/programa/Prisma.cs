@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
@@ -13,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Prisma")]
 [assembly: AssemblyProduct("Prisma")]
 [assembly: AssemblyDescription("Finanças pessoais")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 // Janela do Prisma: mostra as telas (pasta "telas") e guarda os dados em um arquivo no PC.
 class Janela : Form
@@ -103,8 +104,23 @@ class Janela : Form
         string guardado = File.Exists(arquivo) ? File.ReadAllText(arquivo, Encoding.UTF8) : null;
         if (inicio != null) c.RemoveScriptToExecuteOnDocumentCreated(inicio);
         inicio = await c.AddScriptToExecuteOnDocumentCreatedAsync(
-            "window.PRISMA={dados:" + new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(guardado) + ",versao:\"" + Atualizacao.Numero + "\"};");
+            "window.PRISMA={dados:" + new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(guardado) + ",nuvem:" + new JavaScriptSerializer().Serialize(LerNuvem()) + ",base:" + new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(File.Exists(Ao("nuvem-base.json")) ? File.ReadAllText(Ao("nuvem-base.json"), Encoding.UTF8) : null) + ",versao:\"" + Atualizacao.Numero + "\"};");
         c.Navigate(Endereco + "index.html");
+    }
+
+    string Ao(string nome) { return Path.Combine(Path.GetDirectoryName(arquivo), nome); }
+
+    // o acesso à nuvem fica protegido pelo Windows: só este usuário, neste PC, consegue abrir
+    string LerNuvem()
+    {
+        try { return File.Exists(Ao("nuvem.bin")) ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(Ao("nuvem.bin")), null, DataProtectionScope.CurrentUser)) : null; }
+        catch (Exception) { return null; }
+    }
+
+    void GravarNuvem(string texto)
+    {
+        if (texto == "") File.Delete(Ao("nuvem.bin"));
+        else File.WriteAllBytes(Ao("nuvem.bin"), ProtectedData.Protect(Encoding.UTF8.GetBytes(texto), null, DataProtectionScope.CurrentUser));
     }
 
     async void NovoDia()
@@ -136,6 +152,15 @@ class Janela : Form
                 lock (trava) pendente = m.Substring(9);
                 relogio.Stop(); relogio.Interval = 1500; relogio.Start();
             }
+            else if (m.StartsWith("nuvem:")) GravarNuvem(m.Substring(6));
+            else if (m == "base:") File.Delete(Ao("nuvem-base.json"));
+            else if (m.StartsWith("base:"))
+            {
+                File.WriteAllText(Ao("nuvem-base.novo"), m.Substring(5), new UTF8Encoding(false));
+                File.Delete(Ao("nuvem-base.json"));
+                File.Move(Ao("nuvem-base.novo"), Ao("nuvem-base.json"));
+            }
+            else if (m == "antes-da-nuvem") { if (File.Exists(arquivo)) File.Copy(arquivo, Ao("antes-da-nuvem-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json"), true); }
             else if (m == "abrir-planilha") AbrirPlanilha();
             else if (m == "mostrar-planilha") MostrarPlanilha();
         }

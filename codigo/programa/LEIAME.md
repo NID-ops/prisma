@@ -1,6 +1,6 @@
 # Prisma
 
-Finanças pessoais no computador: gastos do mês, investimentos, metas e viagens. Seus lançamentos ficam só no seu PC e também saem em uma planilha.
+Finanças pessoais no computador: gastos do mês, investimentos, metas e viagens. Seus lançamentos ficam no seu PC e também saem em uma planilha. Se você quiser, o botão **Nuvem** guarda uma cópia criptografada com a sua senha em um repositório privado seu, para usar em mais de um computador.
 
 ## Instalar
 

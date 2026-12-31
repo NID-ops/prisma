@@ -1,6 +1,6 @@
 {
-    "versao":  "1.5.0",
-    "notas":  "Perfil de cada investimento com gráficos, filtro por banco com a cor de cada um e categorias suas nos gastos.",
-    "arquivo":  "Prisma-1.5.0.zip",
-    "sha256":  "fe2ce74138ee623705a90ff640bdccddc2c4c8b4313193c153b251406a5c3909"
+    "versao":  "1.6.0",
+    "notas":  "O Prisma chegou ao celular Android, com a mesma nuvem do PC. No filtro por banco, os rendimentos antigos agora aparecem no banco certo.",
+    "arquivo":  "Prisma-1.6.0.zip",
+    "sha256":  "52dd451efa747a12533b397763f338a3b8bca568962027ea357c8fba773ba414"
 }

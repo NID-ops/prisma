@@ -65,6 +65,8 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setUseWideViewPort(true); // obedece à largura e ao zoom fixo que as telas pedem
         // respeita a letra maior do celular, até onde as telas aguentam
         s.setTextZoom(Math.min(115, Math.round(100 * getResources().getConfiguration().fontScale)));
         web.setWebViewClient(new Telas());

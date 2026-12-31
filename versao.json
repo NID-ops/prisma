@@ -1,6 +1,6 @@
 {
-    "versao":  "1.7.0",
-    "notas":  "Preço atual na B3 de cada fundo, ação e ETF, histórico do que você pagou e a aba Preços, que destaca o que está abaixo da sua última compra.",
-    "arquivo":  "Prisma-1.7.0.zip",
-    "sha256":  "698b47b79e5e5b8b2b6075b4f2fe418205c4f5affc17dc0902e928dbc6f13db9"
+    "versao":  "1.7.1",
+    "notas":  "O botão Paguei só aparece perto do vencimento de cada conta. Para marcar um pagamento adiantado, abra a conta.",
+    "arquivo":  "Prisma-1.7.1.zip",
+    "sha256":  "ca1ab1943bfe3d4a064b954378bf73047cda8ced60b68d2a1330011d8f9e7f68"
 }

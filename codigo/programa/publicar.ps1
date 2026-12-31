@@ -13,6 +13,7 @@ $nomes = @(); $f = Join-Path $env:APPDATA 'Prisma\dados.json'
 if (Test-Path $f) {
   $d = [IO.File]::ReadAllText($f) | ConvertFrom-Json
   $nomes = @($d.items.desc) + @($d.fixed.desc) + @($d.pais.desc) + @($d.metas.desc) + @($d.invs.desc) + @($d.invs.info) + @($d.viagens.desc)
+  if ($d.perfis) { $nomes += @($d.perfis.PSObject.Properties.Value.nome) }
   if ($d.icones) { $nomes += $d.icones.PSObject.Properties.Name }
   $nomes = @($nomes | Where-Object { $_ -and $_.Length -gt 3 } | Sort-Object -Unique | Where-Object { $comuns -notcontains $_ })
 }

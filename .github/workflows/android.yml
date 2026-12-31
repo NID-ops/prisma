@@ -1,0 +1,66 @@
+name: Celular
+
+# Monta o Prisma.apk quando sai uma versão nova (versao.json) e publica em Releases.
+on:
+  push:
+    branches: [main]
+    paths: ['versao.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: celular
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Montar
+        working-directory: codigo/celular
+        run: |
+          echo "PRISMA_VERSAO=$(jq -r .versao ../../versao.json)" >> "$GITHUB_ENV"
+          export PRISMA_VERSAO=$(jq -r .versao ../../versao.json)
+          mkdir -p assets
+          cp ../prototipo-gastos.html assets/index.html
+          gradle assembleRelease --no-daemon --stacktrace
+
+      # a chave vem do segredo PRISMA_CHAVE (senha:arquivo em base64) e some junto com a máquina
+      - name: Assinar
+        env:
+          PRISMA_CHAVE: ${{ secrets.PRISMA_CHAVE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PRISMA_CHAVE" ]; then echo "::error::Falta o segredo PRISMA_CHAVE no repositório."; exit 1; fi
+          export SENHA="${PRISMA_CHAVE%%:*}"
+          echo "::add-mask::$SENHA"
+          echo "${PRISMA_CHAVE#*:}" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/chave.p12"
+          NOME=$(keytool -list -keystore "$RUNNER_TEMP/chave.p12" -storetype PKCS12 -storepass:env SENHA 2>/dev/null | grep PrivateKeyEntry | head -1 | sed 's/, .*//')
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 codigo/celular/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/a.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/chave.p12" --ks-type PKCS12 --ks-key-alias "$NOME" --ks-pass env:SENHA --key-pass env:SENHA --out Prisma.apk "$RUNNER_TEMP/a.apk"
+          rm "$RUNNER_TEMP/chave.p12"
+          "$BT/apksigner" verify --print-certs Prisma.apk
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -r .notas versao.json > notas.txt
+          printf '\nNo celular: baixe o Prisma.apk e toque nele para instalar.\n' >> notas.txt
+          gh release view "v$PRISMA_VERSAO" > /dev/null 2>&1 \
+            && gh release upload "v$PRISMA_VERSAO" Prisma.apk --clobber \
+            || gh release create "v$PRISMA_VERSAO" Prisma.apk --title "Prisma $PRISMA_VERSAO" --notes-file notas.txt --latest

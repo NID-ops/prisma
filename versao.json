@@ -1,6 +1,6 @@
 {
-    "versao":  "1.6.0",
-    "notas":  "O Prisma chegou ao celular Android, com a mesma nuvem do PC. No filtro por banco, os rendimentos antigos agora aparecem no banco certo.",
-    "arquivo":  "Prisma-1.6.0.zip",
-    "sha256":  "52dd451efa747a12533b397763f338a3b8bca568962027ea357c8fba773ba414"
+    "versao":  "1.7.0",
+    "notas":  "Preço atual na B3 de cada fundo, ação e ETF, histórico do que você pagou e a aba Preços, que destaca o que está abaixo da sua última compra.",
+    "arquivo":  "Prisma-1.7.0.zip",
+    "sha256":  "698b47b79e5e5b8b2b6075b4f2fe418205c4f5affc17dc0902e928dbc6f13db9"
 }

@@ -85,13 +85,13 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Só abre as telas que vêm dentro do app, e só fala com o GitHub. */
+    /** Só abre as telas que vêm dentro do app, e só fala com o GitHub (nuvem) e com a B3 (preços). */
     class Telas extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
             if (!"https".equals(u.getScheme())) return "data".equals(u.getScheme()) || "blob".equals(u.getScheme()) ? null : vazio();
-            if ("api.github.com".equals(u.getHost())) return null;
+            if ("api.github.com".equals(u.getHost()) || "cotacao.b3.com.br".equals(u.getHost())) return null;
             if ("prisma.example".equals(u.getHost()) && "/index.html".equals(u.getPath()))
                 try { return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html")); }
                 catch (IOException x) { return vazio(); }

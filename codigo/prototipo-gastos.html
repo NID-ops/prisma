@@ -308,6 +308,8 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
 .topoC{margin-bottom:16px;border-color:var(--accent)}
 #selo{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--bad);color:var(--on-sel);font-size:12.5px;line-height:22px;text-align:center} #selo[hidden]{display:none}
 @media (max-width:760px){nav .tab{position:relative} #selo{position:absolute;top:2px;left:calc(50% + 8px)}}
+#nuvem.ruim{color:var(--bad);border-color:var(--bad)} #nuvem.ligada::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--n-verde)} #nuvem.ruim::before{background:var(--bad)}
+#dlgN .step b{font-weight:600} #escolhaN{display:grid;gap:8px} #escolhaN[hidden],#ligarN[hidden],#ligadaN[hidden]{display:none} #ligarN,#ligadaN{display:grid;gap:14px}
 /* a logo muda de cor conforme o cursor anda sobre ela */
 :is(.brand,.mlogo) img{transition:filter .25s linear}
 </style>
@@ -327,7 +329,7 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
       <button class="icon-btn" id="prev" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <h1 id="month" aria-live="polite"></h1>
       <button class="icon-btn" id="next" aria-label="Próximo mês"><svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-      <div class="end"><button class="demo" id="plan" hidden data-tip="Abrir no Excel a planilha com tudo que está no Prisma">Planilha</button><button class="demo" id="reset" data-tip="Clique para voltar ao exemplo original"><span class="wide">Valores inventados</span><span class="slim">Exemplo</span></button>
+      <div class="end"><button class="demo" id="nuvem" hidden data-tip="Guardar seus dados na nuvem, criptografados, e usar em outro computador">Nuvem</button><button class="demo" id="plan" hidden data-tip="Abrir no Excel a planilha com tudo que está no Prisma">Planilha</button><button class="demo" id="reset" data-tip="Clique para voltar ao exemplo original"><span class="wide">Valores inventados</span><span class="slim">Exemplo</span></button>
       <button class="icon-btn" id="theme" aria-label="Trocar entre claro e escuro"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
     </div>
     <div id="nova" role="status" hidden><span><b></b><span class="sub"></span></span><button id="atualizar">Atualizar agora</button></div>
@@ -443,6 +445,26 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
     <p class="sub" id="infoA"></p>
     <button type="button" class="link" id="volta1A"></button>
     <div class="actions"><button type="button" class="ghost del" id="delA">Excluir</button><button class="primary" id="saveA"></button></div>
+  </form>
+</dialog>
+<dialog id="dlgN" aria-labelledby="dlgNT">
+  <form id="formN" novalidate autocomplete="off">
+    <div class="step"><h2 id="dlgNT">Nuvem</h2><button type="button" class="icon-btn" id="closeN" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="ligarN">
+      <p class="sub">Seus dados são embaralhados aqui com a sua senha e só depois vão para um repositório privado do seu GitHub. Sem a senha ninguém lê, nem o GitHub.</p>
+      <label class="f"><span>Repositório privado (usuário/nome)</span><input id="repoN" autocomplete="off" spellcheck="false"></label>
+      <label class="f"><span>Chave de acesso do GitHub</span><input id="tokenN" type="password" autocomplete="off"></label>
+      <label class="f"><span>Senha dos dados (mínimo de 10 letras ou números)</span><input id="senhaN" type="password" autocomplete="new-password"></label>
+      <label class="f" id="senha2Box" hidden><span>Repita a senha</span><input id="senha2N" type="password" autocomplete="new-password"></label>
+      <p class="sub">Guarde bem essa senha: se perder, não dá para recuperar o que está na nuvem.</p>
+      <div id="escolhaN" hidden><p><b>Já existem dados nessa nuvem.</b> O que faço com os deste computador?</p><button type="button" class="ghost" data-e="nuvem">Usar os dados da nuvem</button><button type="button" class="ghost" data-e="pc">Enviar os deste computador no lugar</button></div>
+      <p class="err" id="eN" role="alert"></p>
+      <div class="actions"><button class="primary" id="saveN">Conectar</button></div>
+    </div>
+    <div id="ligadaN">
+      <p>Conectada a <b id="qualN"></b>.</p><p class="sub" id="estadoN"></p>
+      <div class="actions"><button type="button" class="ghost del" id="sairN">Desconectar</button><button type="button" class="primary" id="agoraN">Sincronizar agora</button></div>
+    </div>
   </form>
 </dialog>
 <div id="tip" role="tooltip"></div>
@@ -598,7 +620,7 @@ function planilha(){if(!PC||!real)return;
     {nome:'Metas',cab:['META','PRAZO','ALVO','JÁ TEM'],tipos:'tdvv',larg:[34,12,16,16],linhas:(c=>metas.map(m=>[m.desc,serie(m.prazo),m.alvo,atualDe(m,c)]))(carteira())},...(viagens.length?[
     {nome:'Viagens',cab:['VIAGEM','IDA','VOLTA','DIAS','PLANEJADO','GASTO','SOBROU'],tipos:'tddnvvv',larg:[30,12,12,8,16,16,16],linhas:[...viagens].sort((a,b)=>a.de.localeCompare(b.de)).map(v=>[v.desc,serie(v.de),serie(v.ate),diasV(v),v.plano||null,totV(v.id),v.plano?v.plano-totV(v.id):null])},
     {nome:'Gastos de viagem',cab:['VIAGEM','DATA','CATEGORIA','DESCRIÇÃO','PARCELAS','VALOR'],tipos:'tdttcv',larg:[30,12,16,34,12,16],linhas:[...viagens].sort((a,b)=>a.de.localeCompare(b.de)).flatMap(v=>gastosV(v.id).reverse().map(t=>[v.desc,t.sd?0:serie(t.date),CATS[t.cat][0],t.desc||'',t.n>1?t.n+' vezes':'',t.total]))}]:[])]});if(s===planilhaEnviada)return;planilhaEnviada=s;PC.postMessage("planilha:"+s)}
-function guardar(){planilha();const s=JSON.stringify({items,fixed,invs,metas,pais,viagens,ritmo,icones,seq,tema,real,copia,contas});if(s===gravado)return;gravado=s;if(PC)PC.postMessage('guardar:'+s);else try{localStorage.setItem(KEY,s)}catch{}}
+function guardar(){planilha();const s=JSON.stringify({items,fixed,invs,metas,pais,viagens,ritmo,icones,seq,tema,real,copia,contas});if(s===gravado)return;gravado=s;if(PC){PC.postMessage('guardar:'+s);agendaN(3000)}else try{localStorage.setItem(KEY,s)}catch{}}
 {let s=gravado;if(!PC)try{s=localStorage.getItem(KEY)}catch{}
  if(s)try{const d=JSON.parse(s);if(!Array.isArray(d.items)||!Array.isArray(d.fixed))throw 0;carregar(s);if(d.tema)tema=d.tema;real=!!d.real}catch{if(PC)PC.postMessage('ilegivel')}}
 document.documentElement.dataset.theme=tema;
@@ -1059,6 +1081,86 @@ function avisoCopia(d=new Date()){$('#copia').hidden=!PC||!real||diaDe(d,0,0)<co
 $('#copia').onclick=e=>{const c=e.target.dataset.c;if(!c)return;if(c==='pasta')return PC.postMessage('mostrar-planilha');
   copia=diaDe(new Date(),c==='feita'?6:0,c==='feita'?0:7);guardar();avisoCopia();toast('Próximo aviso em '+copia.split('-').reverse().join('/'))};
 avisoCopia();setInterval(avisoCopia,36e5,undefined);
+/* ---------- nuvem ----------
+   No repositório privado ficam só prisma.json (sal e teste da senha) e dados.enc (tudo embaralhado).
+   AES-GCM de 256 bits, chave tirada da senha com PBKDF2-SHA256. A chave e o acesso ficam neste PC, protegidos pelo Windows. */
+const LISTAS=['items','fixed','invs','metas','pais','viagens','contas'], ITER=600000;
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}, unb64=s=>Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0));
+const Cofre={
+  async tira(senha,sal,iter){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:iter,hash:'SHA-256'},b,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])},
+  async fecha(k,txt){const iv=crypto.getRandomValues(new Uint8Array(12)), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(txt))), r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r},
+  async abre(k,u){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12)))}};
+const ordenado=x=>Array.isArray(x)?x.map(ordenado):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>[k,ordenado(x[k])])):x, txtN=x=>JSON.stringify(ordenado(x)), igualN=(a,b)=>txtN(a)===txtN(b);
+const estadoN=()=>JSON.parse(JSON.stringify({items,fixed,invs,metas,pais,viagens,contas,ritmo,icones,copia,seq,real}));
+// junta o que mudou aqui (l) e na nuvem (r) desde a última vez que os dois estavam iguais (b)
+function campos(b,l,r){const o={...r};for(const k of new Set([...Object.keys(b),...Object.keys(l)]))if(!igualN(b[k],l[k])){
+    if(k==='pagas'&&Array.isArray(r[k])){const bs=b[k]||[];o[k]=[...new Set([...r[k].filter(q=>l[k].includes(q)||!bs.includes(q)),...l[k].filter(q=>!bs.includes(q))])].sort((x,y)=>x-y)}
+    else if(l[k]===undefined)delete o[k];else o[k]=l[k]}return o}
+function junta(b,l,r){
+  const todos=s=>new Map(LISTAS.flatMap(k=>(s[k]||[]).map(x=>[x.id,k+txtN(x)]))), mb=todos(b), mr=todos(r), troca=new Map(); let seq=Math.max(l.seq||1,r.seq||1);
+  // dois computadores deram o mesmo número a coisas diferentes: a daqui ganha número novo
+  LISTAS.forEach(k=>(l[k]||[]).forEach(x=>{if(!mb.has(x.id)&&mr.has(x.id)&&mr.get(x.id)!==k+txtN(x))troca.set(x.id,seq++)}));
+  const novo=x=>({...x,id:troca.get(x.id)??x.id,...(x.viagem!=null?{viagem:troca.get(x.viagem)??x.viagem}:{})}), m={};
+  LISTAS.forEach(k=>{const por=s=>new Map((s[k]||[]).map(x=>[x.id,x])), B=por(b), R=por(r), Lc=new Map((l[k]||[]).map(novo).map(x=>[x.id,x]));
+    m[k]=[...new Set([...R.keys(),...Lc.keys()])].map(id=>{const x=B.get(id), a=Lc.get(id), c=R.get(id);
+      if(!x)return a||c; if(!a)return igualN(x,c)?null:c; if(!c)return igualN(x,a)?null:a; return igualN(x,a)?c:igualN(x,c)?a:campos(x,a,c)}).filter(Boolean)});
+  // gasto que ficou apontando para uma viagem excluída volta para as despesas do mês
+  const vs=new Set(m.viagens.map(v=>v.id)); m.items=m.items.map(t=>{if(t.viagem==null||vs.has(t.viagem))return t;const {viagem,...o}=t;return GASTO.includes(o.cat)?o:{...o,cat:'diversos'}});
+  ['ritmo','icones'].forEach(k=>m[k]=campos(b[k]||{},l[k]||{},r[k]||{}));
+  m.copia=[l.copia||'',r.copia||''].sort()[1]; m.seq=seq; m.real=!!(l.real||r.real); return m}
+let N=null, baseN=null, chaveN=null, ocupN=false, deNovoN=false, tN=0, erroN='', horaN='';
+if(PC){try{N=JSON.parse(window.PRISMA.nuvem||'null')}catch{} try{baseN=JSON.parse(window.PRISMA.base||'null')}catch{}}
+const guardaN=()=>PC&&PC.postMessage('nuvem:'+(N?JSON.stringify(N):'')), falhaN=m=>Object.assign(new Error(m),{meu:true});
+function agendaN(ms){if(!PC||!N)return;clearTimeout(tN);tN=setTimeout(sincroniza,ms)}
+async function pedeN(c,metodo,caminho,corpo){let r;try{r=await fetch('https://api.github.com/repos/'+c.repo+(caminho?'/contents/'+caminho:'')+(metodo==='GET'?'?t='+Date.now():''),{method:metodo,cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:corpo?JSON.stringify(corpo):undefined})}catch{throw falhaN('Sem internet. Tento de novo sozinho.')}
+  if(r.status===401)throw falhaN('A chave de acesso não funciona ou venceu. Crie outra no GitHub e conecte de novo.'); if(r.status===403||r.status===429)throw falhaN('O GitHub recusou o acesso. Confira se a chave pode ler e gravar nesse repositório.'); return r}
+async function leN(c,caminho){const r=await pedeN(c,'GET',caminho);if(r.status===404)return null;if(!r.ok)throw falhaN('O GitHub respondeu com erro '+r.status+'. Tento de novo sozinho.');const j=await r.json();
+  if(!j.content&&j.size)throw falhaN('O arquivo da nuvem ficou grande demais para ler.');return {sha:j.sha,bytes:unb64(j.content||'')}}
+async function gravaN(c,caminho,bytes,sha){const r=await pedeN(c,'PUT',caminho,{message:'Prisma',content:b64(bytes),...(sha?{sha}:{})});if(r.status===409||r.status===422)return null;if(!r.ok)throw falhaN(r.status===404?'A chave não pode gravar nesse repositório.':'O GitHub respondeu com erro '+r.status+'. Tento de novo sozinho.');return (await r.json()).content.sha}
+function aplicaN(m){[items,fixed,invs,metas,pais,viagens,contas]=LISTAS.map(k=>m[k]);ritmo=m.ritmo;icones=m.icones;copia=m.copia;seq=m.seq;real=m.real;FIRST=Math.min(NOW-5,...items.map(t=>ymOf(t.date)),...fixed.map(f=>ymOf(f.date)),...pais.map(t=>ymOf(t.date)));
+  $('#toast').classList.remove('on');$('#toast button').hidden=true;render();avisoCopia()}
+async function sincroniza(){if(!N)return;if(ocupN){deNovoN=true;return}ocupN=true;pintaN();
+  try{const c=N;chaveN??=await crypto.subtle.importKey('raw',unb64(c.chave),{name:'AES-GCM'},false,['encrypt','decrypt']);let feito=false;
+    for(let v=0;v<4&&!feito;v++){const a=await leN(c,'dados.enc'); if(!a&&baseN&&c.sha)throw falhaN('Os dados sumiram do repositório. Nada foi apagado aqui. Desconecte e conecte de novo para enviar outra vez.');
+      let r=baseN; if(a&&(a.sha!==c.sha||!baseN))try{r=JSON.parse(await Cofre.abre(chaveN,a.bytes))}catch{throw falhaN('A senha da nuvem mudou ou o arquivo está com defeito. Nada foi mudado aqui.')}
+      if(N!==c)return; if($$('dialog[open]').some(d=>d.id!=='dlgN')){agendaN(5000);return} // não mexe nas telas no meio de um lançamento
+      const l=estadoN(), m=r?junta(baseN||r,l,r):l; if(!igualN(m,l))aplicaN(m);
+      let sha=a?a.sha:null; if(!a||!igualN(m,r)){sha=await gravaN(c,'dados.enc',await Cofre.fecha(chaveN,JSON.stringify(m)),sha);if(N!==c)return;if(!sha)continue}
+      baseN=m;N.sha=sha;PC.postMessage('base:'+JSON.stringify(m));guardaN();feito=true}
+    if(!feito)throw falhaN('Outro computador está gravando agora. Tento de novo sozinho.'); erroN='';horaN=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  }catch(e){erroN=e.meu?e.message:'Algo deu errado na nuvem. Seus dados aqui estão salvos.';agendaN(60000)}
+  finally{ocupN=false;pintaN();if(deNovoN){deNovoN=false;agendaN(1000)}}}
+function pintaN(){const b=$('#nuvem');b.hidden=!PC;b.classList.toggle('ligada',!!N);b.classList.toggle('ruim',!!(N&&erroN));$('#ligarN').hidden=!!N;$('#ligadaN').hidden=!N;if(N){$('#qualN').textContent=N.repo;$('#estadoN').textContent=ocupN?'Sincronizando...':erroN||(horaN?'Tudo igual às '+horaN+'. Sincroniza sozinha a cada mudança.':'Ainda não sincronizou nesta vez.');$('#agoraN').disabled=ocupN}}
+let espera=null;
+function limpaN(){['#tokenN','#senhaN','#senha2N'].forEach(s=>$(s).value='');$('#senha2Box').hidden=$('#escolhaN').hidden=true;$('#saveN').hidden=false;$('#eN').textContent='';espera=null}
+$('#nuvem').onclick=()=>{limpaN();pintaN();$('#dlgN').showModal()}; $('#closeN').onclick=()=>$('#dlgN').close(); $('#dlgN').addEventListener('close',limpaN);
+$('#agoraN').onclick=()=>sincroniza();
+$('#sairN').onclick=()=>{N=null;baseN=null;chaveN=null;erroN='';clearTimeout(tN);guardaN();PC.postMessage('base:');pintaN();$('#dlgN').close();toast('Nuvem desconectada. Seus dados continuam aqui e lá')};
+$('#formN').onsubmit=async e=>{e.preventDefault();if(N||espera)return;const er=m=>$('#eN').textContent=m, repo=$('#repoN').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/(\.git)?\/*$/,''), token=$('#tokenN').value.trim(), senha=$('#senhaN').value;
+  return ligaN(repo,token,senha,er)};
+async function ligaN(repo,token,senha,er){
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return er('Escreva o repositório como usuario/nome.'); if(!token)return er('Cole a chave de acesso do GitHub.'); if(senha.length<10)return er('Use uma senha com pelo menos 10 letras ou números.');
+  const bt=$('#saveN');bt.disabled=true;bt.textContent='Conectando...';er('');
+  try{const c={repo,token}, r=await pedeN(c,'GET','');if(r.status===404)throw falhaN('Não achei esse repositório, ou a chave não tem acesso a ele.');if(!r.ok)throw falhaN('O GitHub respondeu com erro '+r.status+'.');if((await r.json()).private!==true)throw falhaN('Esse repositório é público. Use um privado.');
+    const p=await leN(c,'prisma.json');let k;
+    if(!p){if(!real)throw falhaN('Essa nuvem está vazia, e este computador só tem o exemplo. Conecte primeiro o computador que tem seus dados.');
+      if($('#senha2Box').hidden){$('#senha2Box').hidden=false;$('#senha2N').focus();throw falhaN('É a primeira vez nesse repositório: repita a senha para confirmar.')} if($('#senha2N').value!==senha)throw falhaN('As duas senhas não estão iguais.');
+      const sal=crypto.getRandomValues(new Uint8Array(16));k=await Cofre.tira(senha,sal,ITER);
+      if(!await gravaN(c,'prisma.json',new TextEncoder().encode(JSON.stringify({app:'Prisma',v:1,aviso:'Dados criptografados pelo Prisma. Sem a senha, não dá para ler.',kdf:'PBKDF2-SHA256',iter:ITER,sal:b64(sal),teste:b64(await Cofre.fecha(k,'prisma-ok'))},null,2)),null))throw falhaN('Outro computador criou a nuvem agora mesmo. Tente de novo.')}
+    else{const m=JSON.parse(new TextDecoder().decode(p.bytes));k=await Cofre.tira(senha,unb64(m.sal),m.iter);let ok=false;try{ok=await Cofre.abre(k,unb64(m.teste))==='prisma-ok'}catch{}if(!ok)throw falhaN('Senha errada: ela não abre os dados dessa nuvem.')}
+    const d=await leN(c,'dados.enc');let rem=null;if(d)try{rem=JSON.parse(await Cofre.abre(k,d.bytes))}catch{throw falhaN('Não consegui abrir os dados dessa nuvem. Nada foi mudado.')}
+    c.chave=b64(new Uint8Array(await crypto.subtle.exportKey('raw',k)));
+    if(rem&&real&&!igualN(rem,estadoN())){espera={c,rem,sha:d.sha};$('#escolhaN').hidden=false;bt.hidden=true;return}
+    terminaN({c,rem,sha:d&&d.sha},'nuvem')
+  }catch(x){er(x.meu?x.message:'Não consegui conectar agora. Tente de novo.')}finally{bt.disabled=false;bt.textContent='Conectar'}}
+function terminaN(o,quem){PC.postMessage('antes-da-nuvem');N={...o.c,sha:o.sha||null};chaveN=null;erroN='';baseN=o.rem;
+  if(o.rem&&quem==='nuvem'){aplicaN(o.rem)}
+  else if(o.rem){seq=Math.max(seq,o.rem.seq);baseN=null;N.trocar=true}
+  guardaN();$('#dlgN').close();toast('Nuvem conectada');N.trocar?enviaTudoN():sincroniza()}
+// "enviar os deste computador": o que estava na nuvem fica só no histórico do repositório
+async function enviaTudoN(){ocupN=true;pintaN();try{const c=N,k=await crypto.subtle.importKey('raw',unb64(c.chave),{name:'AES-GCM'},false,['encrypt','decrypt']), m=estadoN(), a=await leN(c,'dados.enc'), sha=await gravaN(c,'dados.enc',await Cofre.fecha(k,JSON.stringify(m)),a&&a.sha);if(!sha)throw 0;delete N.trocar;baseN=m;N.sha=sha;PC.postMessage('base:'+JSON.stringify(m));guardaN()}catch(e){N=null;guardaN();toast('Não consegui enviar. Conecte de novo');}finally{ocupN=false;pintaN();agendaN(1000)}}
+$('#escolhaN').onclick=e=>{const q=e.target.dataset.e;if(q&&espera){const o=espera;espera=null;terminaN(o,q)}};
+if(N&&N.trocar){N=null;guardaN()} pintaN();agendaN(1200);setInterval(()=>agendaN(0),120000);addEventListener('focus',()=>agendaN(500));
 /* ---------- virou o dia com o app aberto: recarrega com a data nova, nunca no meio de um lançamento ---------- */
 let virou=false; function viraDia(){if(!PC||virou||diaDe(new Date(),0,0)===TODAY||$('dialog[open]'))return;virou=true;guardar();PC.postMessage('novo-dia')}
 setInterval(viraDia,30000);addEventListener('focus',viraDia);

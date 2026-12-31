@@ -332,6 +332,12 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
 .cel *{-webkit-tap-highlight-color:transparent} .cel{-webkit-text-size-adjust:100%} #formN #versao{margin:2px auto 0;padding:10px 14px}
 @media (max-width:760px){.chips{scrollbar-width:none} .chips::-webkit-scrollbar{display:none} .cel #reset{display:none}}
 @media (max-width:389px){.mlogo{width:36px;height:36px} .top .icon-btn{width:32px} .top h1{font-size:16px;min-width:0;flex:none} .top .demo{padding:2px 5px}}
+.cota{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-top:16px} .cota>p{grid-column:1/-1;margin:0} .cota b{display:block;font-size:26px;line-height:1.3;font-weight:650} .cota .sobe{color:var(--aba-fin);font-weight:600} .cota .cai{color:var(--bad);font-weight:600}
+@media (max-width:760px){.cota{grid-template-columns:1fr}}
+.prc .num{text-align:right} .prc .num b{display:block;font-weight:650} .cmp{font-size:13px;color:var(--sub);font-weight:500}
+.prc.baixo{background:color-mix(in srgb,var(--n-ciano) 14%,transparent);box-shadow:inset 3px 0 0 var(--n-ciano);padding-left:14px;margin-bottom:6px} .prc.baixo:hover{background:color-mix(in srgb,var(--n-ciano) 22%,transparent)}
+.baixo .cmp{color:color-mix(in srgb,var(--n-ciano) 72%,var(--ink));font-weight:650} .compras .baixo td.cmp{background:color-mix(in srgb,var(--n-ciano) 14%,transparent);border-radius:6px}
+@media (max-width:760px){.abasF button{font-size:12px;letter-spacing:-.01em}}
 /* com um banco escolhido, a parte de finanças fica da cor dele */
 :root[data-banco]{--accent:var(--bd)} :root[data-theme="light"][data-banco]{--accent:var(--bl)}
 :root[data-banco] body{background:radial-gradient(75vw 70vh at 100% 0,color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%) fixed,radial-gradient(50vw 50vh at 15% 100%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%) fixed,var(--bg)}
@@ -556,7 +562,7 @@ const GASTO=['uber','ifood','mercado','farmacia','restaurante','diversos'], VIAG
 /* ---------- valores inventados ---------- */
 const HOJE=new Date(), TODAY=HOJE.getFullYear()+'-'+p2(HOJE.getMonth()+1)+'-'+p2(HOJE.getDate()), NOW=ymOf(TODAY), LAST=NOW+12;
 let FIRST=NOW-5;
-let seq=1, items=[], fixed=[], invs=[], metas=[], pais=[], viagens=[], ritmo={}, icones={}, perfis={}, categorias={}, copia='', contas=[];
+let seq=1, items=[], fixed=[], invs=[], metas=[], pais=[], viagens=[], ritmo={}, icones={}, perfis={}, categorias={}, precos={}, copia='', contas=[];
 (()=>{ let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647, rnd=(a,b)=>Math.round(a+r()*(b-a));
   const plan={uber:[9,700,2600],ifood:[5,2800,7900],mercado:[4,6500,21000],farmacia:[1,2500,9000],restaurante:[2,4000,11000]};
   for(let ym=FIRST;ym<=NOW;ym++) for(const c in plan){const [n,a,b]=plan[c]; for(let i=0;i<n;i++) items.push({id:seq++,cat:c,date:dateIn(ym,rnd(1,29)),desc:'',total:rnd(a,b),n:1})}
@@ -651,7 +657,7 @@ const iconT=t=>'<svg class="ic k-'+HUE[t]+'" viewBox="0 0 24 24" aria-hidden="tr
 const KEY='prisma-prototipo';
 [['Internet',11000,2],['Aluguel',90000,9]].forEach(([desc,total,n])=>{const x=new Date(HOJE.getFullYear(),HOJE.getMonth(),HOJE.getDate()+n);contas.push({id:seq++,desc,total,date:x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate()),cada:1,avisa:3,pagas:[]})});
 const EXEMPLO=JSON.stringify({items,fixed,invs,metas,pais,viagens,ritmo,contas,seq});
-function carregar(txt){const d=JSON.parse(txt);items=d.items;fixed=d.fixed;seq=d.seq;if(d.invs||d.real){invs=d.invs||[];metas=d.metas||[]}if(d.pais||d.real)pais=d.pais||[];viagens=d.viagens||[];ritmo=d.ritmo||{};icones=d.icones||{};perfis=d.perfis||{};categorias=d.categorias||{};copia=d.copia||'';contas=d.contas||[];poeCats()}
+function carregar(txt){const d=JSON.parse(txt);items=d.items;fixed=d.fixed;seq=d.seq;if(d.invs||d.real){invs=d.invs||[];metas=d.metas||[]}if(d.pais||d.real)pais=d.pais||[];viagens=d.viagens||[];ritmo=d.ritmo||{};icones=d.icones||{};perfis=d.perfis||{};categorias=d.categorias||{};precos=d.precos||{};copia=d.copia||'';contas=d.contas||[];poeCats()}
 /* no programa, os dados ficam em um arquivo do PC; no navegador, ficam no próprio navegador */
 // no celular, quem guarda e o app de Android (celular/), com os mesmos recados do programa do PC
 const CEL=!!window.PrismaAndroid; if(CEL){window.PRISMA=JSON.parse(PrismaAndroid.inicio());document.documentElement.classList.add('cel')}
@@ -678,7 +684,7 @@ function planilha(){if(!PC||!real||CEL)return;
     {nome:'Metas',cab:['META','PRAZO','ALVO','JÁ TEM'],tipos:'tdvv',larg:[34,12,16,16],linhas:(c=>metas.map(m=>[m.desc,serie(m.prazo),m.alvo,atualDe(m,c)]))(carteira())},...(viagens.length?[
     {nome:'Viagens',cab:['VIAGEM','IDA','VOLTA','DIAS','PLANEJADO','GASTO','SOBROU'],tipos:'tddnvvv',larg:[30,12,12,8,16,16,16],linhas:[...viagens].sort((a,b)=>a.de.localeCompare(b.de)).map(v=>[v.desc,serie(v.de),serie(v.ate),diasV(v),v.plano||null,totV(v.id),v.plano?v.plano-totV(v.id):null])},
     {nome:'Gastos de viagem',cab:['VIAGEM','DATA','CATEGORIA','DESCRIÇÃO','PARCELAS','VALOR'],tipos:'tdttcv',larg:[30,12,16,34,12,16],linhas:[...viagens].sort((a,b)=>a.de.localeCompare(b.de)).flatMap(v=>gastosV(v.id).reverse().map(t=>[v.desc,t.sd?0:serie(t.date),CATS[t.cat][0],t.desc||'',t.n>1?t.n+' vezes':'',t.total]))}]:[])]});if(s===planilhaEnviada)return;planilhaEnviada=s;PC.postMessage("planilha:"+s)}
-function guardar(){planilha();const s=JSON.stringify({items,fixed,invs,metas,pais,viagens,ritmo,icones,perfis,categorias,seq,tema,real,copia,contas});if(s===gravado)return;gravado=s;if(PC){PC.postMessage('guardar:'+s);agendaN(3000)}else try{localStorage.setItem(KEY,s)}catch{}}
+function guardar(){planilha();const s=JSON.stringify({items,fixed,invs,metas,pais,viagens,ritmo,icones,perfis,categorias,precos,seq,tema,real,copia,contas});if(s===gravado)return;gravado=s;if(PC){PC.postMessage('guardar:'+s);agendaN(3000)}else try{localStorage.setItem(KEY,s)}catch{}}
 {let s=gravado;if(!PC)try{s=localStorage.getItem(KEY)}catch{}
  if(s)try{const d=JSON.parse(s);if(!Array.isArray(d.items)||!Array.isArray(d.fixed))throw 0;carregar(s);if(d.tema)tema=d.tema;real=!!d.real}catch{if(PC)PC.postMessage('ilegivel')}}
 document.documentElement.dataset.theme=tema;
@@ -702,10 +708,10 @@ function carteira(lista=invs){
   return {l:Object.values(m).map(a=>({...a,qtd:Math.max(0,a.qtd),valor:a.saldo??a.custo})).sort((a,b)=>b.custo-a.custo||a.desc.localeCompare(b.desc)),ganhos,antes}}
 const soma8=(a,b)=>Math.round((a+b)*1e8)/1e8;
 const num=q=>q.toLocaleString('pt-BR',{maximumFractionDigits:8});
-const FIN=['financas','rend','metas','ativo'];
+const FIN=['financas','precos','rend','metas','ativo']; let deOnde='financas'; // de onde o perfil foi aberto
 let fTipo='todos', ativo=null, metaAno=null;
 const grupoDe=t=>t?TIPOS[t][1]:'variavel';
-const abasF=()=>'<div class="seg abas abasF" role="group" aria-label="Finanças">'+[['financas','Investimentos'],['rend','Rendimentos'],['metas','Metas']].map(([k,n])=>'<button data-goto="'+k+'" aria-pressed="'+(k===tab||(tab==='ativo'&&k==='financas'))+'">'+n+'</button>').join('')+'</div>';
+const abasF=()=>'<div class="seg abas abasF" role="group" aria-label="Finanças">'+[['financas','Investimentos'],...(tab==='precos'||comCodigo().length?[['precos','Preços']]:[]),['rend','Rendimentos'],['metas','Metas']].map(([k,n])=>'<button data-goto="'+k+'" aria-pressed="'+(k===tab||(tab==='ativo'&&k===deOnde))+'">'+n+'</button>').join('')+'</div>';
 const rendMes=(c,q)=>sum(c.ganhos.filter(g=>!g.x.ano&&ymOf(g.x.date)===q),g=>g.v);
 const primeiroRend=()=>Math.min(FIRST,...invs.filter(x=>x.op!=='aporte'&&!x.ano).map(x=>ymOf(x.date)));
 function colunas(c,q,attr){const fim=Math.min(NOW,Math.max(q+2,primeiroRend()+5)), ms=[5,4,3,2,1,0].map(i=>fim-i), v=ms.map(x=>rendMes(c,x)), mx=Math.max(...v,1);
@@ -753,12 +759,47 @@ function porMesDe(a,c){const mv=movsDe(a.k), g=c.ganhos.filter(x=>x.x.tipo+'|'+x
   for(let q=Math.min(ini,fim-5);q<=fim;q++){const e=carteira(mv.filter(x=>ymOf(x.date)<=q)).l[0], no=op=>sum(mv.filter(x=>x.op===op&&ymOf(x.date)===q),x=>x.total), rd=sum(g.filter(x=>ymOf(x.x.date)===q),x=>x.v);soma+=rd;
     r.push({q,custo:e?e.custo:0,vale:e?e.saldo:null,aporte:no('aporte'),resgate:no('resgate'),rend:rd,soma})}return r}
 const quandoMov=x=>x.sd?mName(ymOf(x.date))+' de '+x.date.slice(0,4):x.date.split('-').reverse().join('/');
+/* ---------- preço de hoje: vem da B3 uma vez, quando o app abre ----------
+   Só o código sai daqui, nunca quantidades nem valores. O último preço fica guardado neste aparelho. */
+let indoP=false, semP=new Set(), ultP=0;
+const codigoB=a=>{const s=a.desc.trim().toUpperCase();return ['fii','acoes','etf'].includes(a.tipo)&&/^[A-Z0-9]{4}\d{1,2}$/.test(s)?s:''};
+async function buscaPrecos(){if(!PC||!real||indoP)return;const l=[...new Set(carteira().l.filter(a=>a.qtd>0).map(codigoB).filter(Boolean))];if(!l.length)return;
+  indoP=true;ultP=Date.now();const novo={}, sem=new Set();
+  await Promise.all(l.map(async s=>{const c=new AbortController(), q=setTimeout(()=>c.abort(),15000);
+    try{const r=await fetch('https://cotacao.b3.com.br/mds/api/v1/instrumentQuotation/'+s,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal}), j=await r.json(), x=(j.Trad||[]).find(t=>t.scty?.symb===s)?.scty.SctyQtn;
+      if(!(x?.curPrc>0)){sem.add(s);return}
+      const d=new Date();novo[s]={p:Math.round(x.curPrc*100),v:Number.isFinite(x.prcFlcn)?x.prcFlcn:null,t:diaDe(d,0,0)+' '+p2(d.getHours())+':'+p2(d.getMinutes())}}
+    catch{}finally{clearTimeout(q)}}));
+  indoP=false;semP=sem;precos=Object.fromEntries(Object.entries({...precos,...novo}).filter(([s])=>l.includes(s)));guardar();
+  const el=$('#cota'), a=el&&carteira().l.find(x=>x.k===ativo);if(a){el.outerHTML=painelCota(a);const k=$('#compras');if(k)k.outerHTML=comprasDe(a)}else if(tab==='precos')render()}
+function painelCota(a){const s=codigoB(a);if(!s||!(a.qtd>0)||!PC||!real)return '';const x=precos[s], un=a.tipo==='acoes'?['ação','ações']:['cota','cotas'];
+  if(!x)return '<section class="panel cota" id="cota" aria-live="polite"><p class="sub">'+(indoP?'Buscando o preço de hoje na B3...':semP.has(s)?'A B3 não tem preço para '+esc(s)+' agora. Se continuar assim, confira o código.':'Não consegui buscar o preço de hoje. Tento de novo quando o app abrir.')+'</p></section>';
+  const vale=Math.round(x.p*a.qtd), dif=vale-a.custo, [d,h]=x.t.split(' '), pct=v=>Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%', hoje=d===diaDe(new Date(),0,0);
+  return '<section class="panel cota" id="cota" aria-live="polite"><div><span class="sub">Preço da '+un[0]+' na B3</span><b class="num">'+brl(x.p)+'</b><span class="sub">'+(x.v==null?'':x.v===0?'Sem variação no dia. ':(x.v>0?'Alta':'Queda')+' de '+pct(x.v)+' no dia. ')+(hoje?'Consultado hoje às '+h:'Consultado em '+d.split('-').reverse().join('/')+' às '+h)+(!hoje&&!indoP&&ultP?'. Não consegui atualizar agora':'')+'.</span></div>'+
+    '<div><span class="sub">'+(a.qtd===1?'Sua '+un[0]+' vale':'Suas '+num(a.qtd)+' '+un[1]+' valem')+'</span><b class="num">'+brl(vale)+'</b><span class="'+(dif<0?'cai':dif>0?'sobe':'sub')+'">'+(dif?brl(Math.abs(dif))+(dif>0?' a mais':' a menos')+' que o aplicado'+(a.custo>0?' ('+pct(dif/a.custo*100)+')':'')+'.':'Igual ao aplicado.')+'</span> <span class="sub">Sem contar o que rendeu.</span></div></section>'}
+const comCodigo=()=>PC&&real?carteira().l.filter(a=>a.qtd>0&&codigoB(a)):[];
+const comprasQ=a=>movsDe(a.k).filter(x=>x.op==='aporte'&&x.qtd>0).sort((p,q)=>q.date.localeCompare(p.date)||q.id-p.id), pagoCada=x=>Math.round(x.total/x.qtd);
+// preço de hoje comparado com um preço pago
+function compara(hoje,pago){const v=(hoje-pago)/pago*100;return hoje===pago?'igual':Math.abs(v)<.05?(v<0?'um pouco abaixo':'um pouco acima'):Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'% '+(v<0?'abaixo':'acima')}
+// histórico: quanto custou cada cota em cada compra
+function comprasDe(a){const l=comprasQ(a);if(!l.length)return '';const x=PC&&real&&precos[codigoB(a)], un=a.tipo==='acoes'?['ação','Ações']:a.tipo==='cripto'?['unidade','Quantidade']:['cota','Cotas'], ps=l.map(pagoCada), n=Math.min(...ps), m=Math.max(...ps);
+  return '<section class="panel" id="compras" style="margin-top:16px"><div class="head"><h2>Quanto você já pagou</h2></div><p class="sub">'+(l.length>1&&n!==m?'O menor preço foi '+brl(n)+' e o maior, '+brl(m)+'.':'Preço por '+un[0]+' na compra que você anotou.')+(x?' Hoje está '+brl(x.p)+'.':'')+'</p><div style="overflow-x:auto"><table class="tr compras"><thead><tr><th scope="col">Compra</th><th scope="col">'+un[1]+'</th><th scope="col">Pagou por '+un[0]+'</th>'+(x?'<th scope="col">Hoje está</th>':'')+'</tr></thead><tbody>'+
+    l.map(c=>'<tr'+(x&&x.p<pagoCada(c)?' class="baixo"':'')+'><th scope="row">'+quandoMov(c)+'</th><td>'+num(c.qtd)+'</td><td class="tt">'+brl(pagoCada(c))+'</td>'+(x?'<td class="cmp">'+compara(x.p,pagoCada(c))+'</td>':'')+'</tr>').join('')+'</tbody></table></div></section>'}
+// todos juntos: quem está abaixo do último preço pago aparece primeiro e com outra cor
+function telaPrecos(){
+  const l=comCodigo().map(a=>{const c=comprasQ(a)[0], x=precos[codigoB(a)];return {a,c,x,pago:c?pagoCada(c):0}}), tem=l.filter(i=>i.x&&i.c), ordem=(p,q)=>p.x.p/p.pago-q.x.p/q.pago, baixo=tem.filter(i=>i.x.p<i.pago).sort(ordem), acima=tem.filter(i=>i.x.p>=i.pago).sort(ordem), sem=l.filter(i=>!i.x||!i.c);
+  if(!l.length)return abasF()+'<section class="panel"><p class="sub">Aqui aparecem os fundos, as ações e os ETFs com código da bolsa e quantidade de cotas.</p></section>';
+  const ts=[...new Set(tem.map(i=>i.x.t))].sort(), [d,h]=(ts[0]||' ').split(' '), quando=!ts.length?'':d===diaDe(new Date(),0,0)?'hoje às '+h:'em '+d.split('-').reverse().join('/')+' às '+h;
+  const linha=i=>'<button class="row prc'+(baixo.includes(i)?' baixo':'')+'" data-ativo="'+esc(i.a.k)+'">'+iconT(i.a.tipo)+'<span class="txt"><b>'+esc(i.a.desc)+'</b><span class="sub">'+(i.c?'Última compra: '+brl(i.pago)+', '+quandoMov(i.c):'Sem compra anotada com quantidade')+'</span></span><span class="num"><b>'+(i.x?brl(i.x.p):'–')+'</b><span class="cmp">'+(i.x&&i.c?compara(i.x.p,i.pago):i.x?'':'sem preço')+'</span></span></button>';
+  const grupo=(nome,xs)=>xs.length?'<section class="panel" style="margin-top:16px"><div class="head"><h2>'+nome+'</h2><span class="sub">'+xs.length+' de '+l.length+'</span></div>'+xs.map(linha).join('')+'</section>':'';
+  return abasF()+'<section class="panel" id="topoP"><p style="margin:0"><b>'+(!tem.length?(indoP?'Buscando os preços de hoje na B3...':'Não consegui buscar os preços de hoje.'):baixo.length?baixo.length+(baixo.length===1?' está mais barato':' estão mais baratos')+' que na sua última compra.':'Nenhum está mais barato que na sua última compra.')+'</b></p><p class="sub" style="margin:4px 0 0">'+(quando?'Preços da B3 consultados '+quando+'. ':'')+'É só uma comparação com o que você pagou: preço menor não quer dizer que é hora de comprar.</p></section>'+
+    grupo('Abaixo da última compra',baixo)+grupo('Igual ou acima da última compra',acima)+grupo('Sem comparação agora',sem)}
 function telaAtivo(){
   const c=carteira(), a=c.l.find(x=>x.k===ativo); if(!a){tab='financas';return financas()}
   const l=movsDe(ativo).sort((p,q)=>q.date.localeCompare(p.date)||q.id-p.id), f=fichaDe(a), va=grupoDe(a.tipo)==='variavel'&&a.tipo!=='cripto', ap=l.filter(x=>x.op==='aporte'), ult=ap[0], pq=ap.find(x=>x.qtd), sal=l.find(x=>x.op==='saldo');
   const ms=porMesDe(a,c), ur=[...ms].reverse().find(m=>m.rend), tot=sum(c.l,x=>x.custo), pc=(v,t)=>(v/t*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%', un=a.tipo==='cripto'?'Quantidade':a.tipo==='acoes'?'Ações':'Cotas';
   const jt=va&&ap.length?invs.filter(x=>!x.tipo&&x.op==='rend'&&!x.ano&&tipoMov(x)==='fii'&&x.date>=ap[ap.length-1].date):[], base=a.tipo&&carteira(movsDe(ativo)).antes;
-  const t=[a.saldo!=null&&['Vale hoje',brl(a.saldo),sal?'saldo de '+quandoMov(sal):''],
+  const t=[a.saldo!=null&&[precos[codigoB(a)]?'Saldo anotado':'Vale hoje',brl(a.saldo),sal?'saldo de '+quandoMov(sal):''],
     a.qtd>0&&[un,num(a.qtd),'preço médio '+brl(Math.round(a.custo/a.qtd))],
     pq&&['Último preço pago',brl(Math.round(pq.total/pq.qtd)),'em '+quandoMov(pq)],
     ult&&['Último aporte',brl(ult.total),quandoMov(ult)],
@@ -766,10 +807,10 @@ function telaAtivo(){
     ['Último rendimento',ur?brl(ur.rend):'Nenhum ainda',ur?mName(ur.q)+' de '+Math.floor(ur.q/12):''],
     a.custo>0&&['Parte da carteira',pc(a.custo,Math.max(tot,1)),'de '+brl(tot)+' aplicados']].filter(Boolean);
   const temV=ms.some(m=>m.vale!=null), n2=v=>v?(v/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'–', seg=(id,rot,o)=>'<div class="seg" role="group" aria-label="'+rot+'">'+o.map(([v,n,on])=>'<button data-'+id+'="'+v+'" aria-pressed="'+on+'">'+n+'</button>').join('')+'</div>';
-  return abasF()+'<button class="link" data-goto="financas">Voltar para investimentos</button>'+
+  return abasF()+'<button class="link" data-goto="'+deOnde+'">Voltar para '+(deOnde==='precos'?'preços':'investimentos')+'</button>'+
     '<section class="panel hero perfil">'+iconT(a.tipo)+'<div><h2>'+esc(a.desc)+'</h2>'+(f.nome?'<p class="nomeC">'+esc(f.nome)+'</p>':'')+'<p class="sub">'+(ap.length?'Na carteira desde '+mName(ymOf(ap[ap.length-1].date))+' de '+ap[ap.length-1].date.slice(0,4):'')+'</p></div>'+
     '<div class="vai"><span class="sub">Valor aplicado</span><b class="num">'+brl(a.custo)+'</b></div>'+
-    '<div class="etqs"><span>'+TIPOS[a.tipo][0]+'</span>'+(f.setor?'<span><i>'+(va?'Setor: ':'Taxa: ')+'</i>'+esc(f.setor)+'</span>':'')+(f.onde?'<span><i>Em: </i>'+esc(f.onde)+'</span>':'')+'<button class="link" data-perfil="1">Editar perfil</button></div></section>'+
+    '<div class="etqs"><span>'+TIPOS[a.tipo][0]+'</span>'+(f.setor?'<span><i>'+(va?'Setor: ':'Taxa: ')+'</i>'+esc(f.setor)+'</span>':'')+(f.onde?'<span><i>Em: </i>'+esc(f.onde)+'</span>':'')+'<button class="link" data-perfil="1">Editar perfil</button></div></section>'+painelCota(a)+comprasDe(a)+
     '<dl class="ficha">'+t.map(([r,v,s])=>'<div><dt>'+r+'</dt><dd class="v">'+esc(v)+'</dd>'+(s?'<dd class="sub">'+esc(s)+'</dd>':'')+'</div>').join('')+'</dl>'+
     '<div class="chips" style="margin:16px 0">'+[['aporte','Aplicar mais'],['resgate','Resgatar'],['rend','Rendeu'],['saldo','Atualizar saldo']].map(([o,n])=>'<button class="chip" data-op="'+o+'">'+n+'</button>').join('')+'</div>'+
     '<section class="panel graf" style="margin-bottom:16px"><div class="head"><h2>Aplicado e rendimento</h2><div class="escolhas">'+(ms.length>12?seg('gt','Período',[['1','12 meses',!gTudo],['','Tudo',gTudo]]):'')+seg('gm','Mostrar o rendimento',[['mes','Por mês',gModo==='mes'],['soma','Somado',gModo==='soma']])+'</div></div>'+
@@ -900,7 +941,7 @@ $('#formI').onsubmit=e=>{e.preventDefault();
 $('#delI').onclick=()=>{const old=snap();invs=invs.filter(x=>x.id!==G.id);metas=metas.filter(x=>x.id!==G.id);$('#dlgI').close();render();toast('Excluído',old)};
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tipo){const chip=b.classList.contains('chip');fTipo=d.tipo;render();if(!chip)$('#lista').scrollIntoView()}
-  else if(d.ativo){ativo=d.ativo;tab='ativo';render();scrollTo(0,0)}
+  else if(d.ativo){if(tab!=='ativo')deOnde=tab==='precos'?'precos':'financas';ativo=d.ativo;tab='ativo';render();scrollTo(0,0)}
   else if(d.rm){ym=+d.rm;tab='rend';render()}
   else if(d.ano){metaAno=d.ano;render()}
   else if(d.op)abrirI({op:d.op});
@@ -1047,7 +1088,8 @@ const svg=(k,c)=>'<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" aria-hidden="t
 // "icones" (nos dados): palavra sua e o icone dela, com ":o" para dourado
 function iconeDe(nome,cat){const s=chao(nome||''), meu=s&&Object.keys(icones).find(k=>s.includes(k)), m=meu&&icones[meu].split(':'), a=m&&IC[m[0]]&&['diversos','fixos','renda'].includes(cat)?[0,m[0],m[1]]:['diversos','fixos','renda'].includes(cat)&&s&&NOMES.find(x=>x[0].test(s));return a?svg(a[1],'k-'+(HUE[a[1]]||'roxo')):icon(cat)}
 const TIT=[[/^Contas para pagar|^Próximas contas|^Avisos de contas/,'sino'],[/^Para onde foi/,'pizzaG'],[/^Últimas/,'recibo'],[/por mês$/,'barras'],[/^Parcelas/,'cartao'],[/^Despesas por cat|^Em que gastei|^Onde está|^Por tipo/,'pizzaG'],[/^Renda$/,'dinheiro'],[/^Contas fixas/,'calendario'],[/mãe$/,'mae'],[/pai$/,'pai'],[/^Viagens/,'mala'],[/^Anotar um gasto/,'lapis'],[/^Dia a dia/,'calendario'],[/^Pago antes/,'aviao'],[/despesas?$|gastos?$/,'recibo'],[/^Objetivos/,'alvo'],[/investimentos?$/,'carteira'],[/^O que rendeu|^Cada investimento/,'moedas'],[/^Por ano/,'calendario'],[/^Movimentos/,'troca'],[/^Acompanhamento/,'calendario']];
-const TOPO={resumo:'carteira',lista:'recibo',fixos:'calendario',pais:'familia',viagem:'aviao',financas:'cresce',rend:'moedas',metas:'alvo',ativo:'estrela'}, ABAI={lista:'recibo',fixos:'calendario',pais:'familia',financas:'carteira',rend:'moedas',metas:'alvo'};
+IC.etiqueta='<path d="M20.500 13.500l-7 7a1.500 1.500 0 0 1-2 0L3 12V3h9l8.500 8.500a1.500 1.500 0 0 1 0 2z"/><path d="M7.500 7.500h.01"/>';
+const TOPO={precos:'etiqueta',resumo:'carteira',lista:'recibo',fixos:'calendario',pais:'familia',viagem:'aviao',financas:'cresce',rend:'moedas',metas:'alvo',ativo:'estrela'}, ABAI={precos:'etiqueta',lista:'recibo',fixos:'calendario',pais:'familia',financas:'carteira',rend:'moedas',metas:'alvo'};
 const antes=(e,h)=>e&&e.insertAdjacentHTML('afterbegin',h);
 function enfeitar(){
   $$('#view h2').forEach(h=>{const a=TIT.find(x=>x[0].test(h.textContent));if(a)antes(h,svg(a[1],'th'))});
@@ -1139,7 +1181,7 @@ function render(){document.documentElement.dataset.area=FIN.includes(tab)?'fin':
   $('#reset').hidden=real; $('#plan').hidden=!PC||!real||CEL; $('#month').textContent=tab==='viagem'?'Viagem':fin&&!r?'Finanças':r?'Ano de '+Math.floor(ym/12):mFull(ym); $('#prev').hidden=$('#next').hidden=fin&&!r; const pas=r?q=>Math.floor(q/12):q=>q; $('#prev').disabled=pas(ym)<=pas(de); $('#next').disabled=pas(ym)>=pas(ate); $('#prev').setAttribute('aria-label',r?'Ano anterior':'Mês anterior'); $('#next').setAttribute('aria-label',r?'Próximo ano':'Próximo mês');
   $$('nav .tab').forEach(b=>(b.dataset.tab===tab||(b.dataset.tab==='lista'&&(tab==='fixos'||tab==='pais'||tab==='viagem'))||(b.dataset.tab==='financas'&&FIN.includes(tab)))?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const dv=contas.filter(avisando).length; $('#selo').hidden=!dv; $('#selo').textContent=dv; $('#selo').setAttribute('aria-label',dv+(dv===1?' conta para pagar':' contas para pagar'));
-  pintaBanco(); $('#view').innerHTML=({resumo,lista,fixos,pais:telaPais,viagem:telaViagem,financas,rend,metas:telaMetas,ativo:telaAtivo})[tab](); if(tab==='ativo')desenhaAtivo();
+  pintaBanco(); $('#view').innerHTML=({resumo,lista,fixos,pais:telaPais,viagem:telaViagem,financas,precos:telaPrecos,rend,metas:telaMetas,ativo:telaAtivo})[tab](); if(tab==='ativo')desenhaAtivo();
   $$('[data-home]').forEach(b=>tab==='resumo'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); $('#tip').style.opacity=0; enfeitar(); const ro=$('.rola'), se=ro&&ro.querySelector('thead .sel'); if(se)ro.scrollLeft=se.offsetLeft+se.offsetWidth+12-ro.clientWidth;
 }
 
@@ -1302,7 +1344,7 @@ async function ligaN(repo,token,senha,er){
     terminaN({c,rem,sha:d&&d.sha},'nuvem')
   }catch(x){er(x.meu?x.message:'Não consegui conectar agora. Tente de novo.')}finally{bt.disabled=false;bt.textContent='Conectar'}}
 function terminaN(o,quem){PC.postMessage('antes-da-nuvem');N={...o.c,sha:o.sha||null};chaveN=null;erroN='';baseN=o.rem;
-  if(o.rem&&quem==='nuvem'){aplicaN(o.rem)}
+  if(o.rem&&quem==='nuvem'){aplicaN(o.rem);buscaPrecos()}
   else if(o.rem){seq=Math.max(seq,o.rem.seq);baseN=null;N.trocar=true}
   guardaN();$('#dlgN').close();limpaN();toast('Nuvem conectada');N.trocar?enviaTudoN():sincroniza()}
 // "enviar os deste computador": o que estava na nuvem fica só no histórico do repositório
@@ -1312,9 +1354,9 @@ if(N&&N.trocar){N=null;guardaN()} pintaN();agendaN(1200);setInterval(()=>agendaN
 /* ---------- virou o dia com o app aberto: recarrega com a data nova, nunca no meio de um lançamento ---------- */
 if(CEL){$('#oiN').hidden=!!N||real; if(!N&&!real)$('#nuvem').click();
   // botao voltar do Android: fecha a janela aberta, depois volta ao resumo; false = sair do app
-  window.voltarPrisma=()=>{const d=$$('dialog[open]').pop();if(d){d.close();return true} if(tab==='resumo')return false; tab=tab==='ativo'?'financas':'resumo';filter='todos';render();scrollTo(0,0);return true};
+  window.voltarPrisma=()=>{const d=$$('dialog[open]').pop();if(d){d.close();return true} if(tab==='resumo')return false; tab=tab==='ativo'?deOnde:'resumo';filter='todos';render();scrollTo(0,0);return true};
   // saiu do app: envia o que falta antes de o Android congelar; voltou: busca o que mudou no PC
-  document.addEventListener('visibilitychange',()=>{if(!N)return;if(!document.hidden)agendaN(300);else if(!baseN||!igualN(estadoN(),baseN))sincroniza()})}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ultP>18e5)buscaPrecos();if(!N)return;if(!document.hidden)agendaN(300);else if(!baseN||!igualN(estadoN(),baseN))sincroniza()})}
 let virou=false; function viraDia(){if(!PC||virou||diaDe(new Date(),0,0)===TODAY||$('dialog[open]'))return;virou=true;guardar();PC.postMessage('novo-dia')}
 setInterval(viraDia,30000);addEventListener('focus',viraDia);
 $('#theme').onclick=()=>{tema=tema==='dark'?'light':'dark';document.documentElement.dataset.theme=tema;guardar()};
@@ -1330,7 +1372,7 @@ const tip=$('#tip');
 function showTip(el,x,y){tip.textContent=el.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(x-w/2,innerWidth-w-8))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-12)+'px'}
 document.addEventListener('pointermove',e=>{const el=e.pointerType==='mouse'&&e.target.closest?.('[data-tip]');el?showTip(el,e.clientX,e.clientY):tip.style.opacity=0});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.tip&&e.target.matches(':focus-visible')){const r=e.target.getBoundingClientRect();showTip(e.target,r.left+r.width/2,r.top)}else tip.style.opacity=0});
-render();
+render();buscaPrecos();
 </script>
 </body>
 </html>

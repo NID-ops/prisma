@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+// sem bibliotecas de fora: só o que já vem no Android
+def versao = System.getenv('PRISMA_VERSAO') ?: '0.0.1'
+def n = versao.tokenize('.').collect { it.toInteger() }
+
+android {
+    namespace = 'app.prisma.financas'
+    compileSdk = 34
+    defaultConfig {
+        applicationId 'app.prisma.financas'
+        minSdk 26
+        targetSdk 34
+        versionCode n[0] * 10000 + n[1] * 100 + n[2]
+        versionName versao
+    }
+    // projeto achatado: tudo direto nesta pasta (as telas entram em assets na hora de montar)
+    sourceSets { main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['java']
+        res.srcDirs = ['res']
+        assets.srcDirs = ['assets']
+    } }
+    // a assinatura é feita depois, fora daqui (.github/workflows/android.yml)
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

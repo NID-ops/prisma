@@ -329,6 +329,9 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
 #icK{display:grid;grid-template-columns:repeat(8,1fr);gap:6px} #icK button,#corK button{display:grid;place-items:center;min-height:42px;border:1.5px solid var(--line);border-radius:10px;color:var(--k)} #icK button[aria-pressed=true]{border-color:var(--k);background:color-mix(in srgb,var(--k) 17%,var(--surface))}
 #corK{display:grid;grid-template-columns:repeat(8,1fr);gap:6px} #corK i{width:20px;height:20px;border-radius:50%;background:var(--k)} #corK button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .rotK{font-size:13px;color:var(--sub);margin-bottom:6px} @media (max-width:760px){#icK{grid-template-columns:repeat(6,1fr)}}
+.cel *{-webkit-tap-highlight-color:transparent} .cel{-webkit-text-size-adjust:100%} #formN #versao{margin:2px auto 0;padding:10px 14px}
+@media (max-width:760px){.chips{scrollbar-width:none} .chips::-webkit-scrollbar{display:none} .cel #reset{display:none}}
+@media (max-width:389px){.mlogo{width:36px;height:36px} .top .icon-btn{width:32px} .top h1{font-size:16px;min-width:0;flex:none} .top .demo{padding:2px 5px}}
 /* com um banco escolhido, a parte de finanças fica da cor dele */
 :root[data-banco]{--accent:var(--bd)} :root[data-theme="light"][data-banco]{--accent:var(--bl)}
 :root[data-banco] body{background:radial-gradient(75vw 70vh at 100% 0,color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%) fixed,radial-gradient(50vw 50vh at 15% 100%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%) fixed,var(--bg)}
@@ -346,7 +349,7 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
     <button class="tab" data-tab="lista"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Gastos</span><b id="selo" hidden></b></button>
     <button class="add" id="add" aria-label="Lançar"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></button>
     <button class="tab" data-tab="financas"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Finanças</span></button>
-    <button id="versao" hidden data-tip="Procurar atualização"></button>
+    <button type="button" id="versao" hidden data-tip="Procurar atualização"></button>
   </nav>
   <main>
     <div class="top">
@@ -354,7 +357,7 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
       <button class="icon-btn" id="prev" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <h1 id="month" aria-live="polite"></h1>
       <button class="icon-btn" id="next" aria-label="Próximo mês"><svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-      <div class="end"><button class="demo" id="nuvem" hidden data-tip="Guardar seus dados na nuvem, criptografados, e usar em outro computador">Nuvem</button><button class="demo" id="plan" hidden data-tip="Abrir no Excel a planilha com tudo que está no Prisma">Planilha</button><button class="demo" id="reset" data-tip="Clique para voltar ao exemplo original"><span class="wide">Valores inventados</span><span class="slim">Exemplo</span></button>
+      <div class="end"><button class="demo" id="nuvem" hidden data-tip="Guardar seus dados na nuvem, criptografados, e usar em outro aparelho">Nuvem</button><button class="demo" id="plan" hidden data-tip="Abrir no Excel a planilha com tudo que está no Prisma">Planilha</button><button class="demo" id="reset" data-tip="Clique para voltar ao exemplo original"><span class="wide">Valores inventados</span><span class="slim">Exemplo</span></button>
       <button class="icon-btn" id="theme" aria-label="Trocar entre claro e escuro"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div>
     </div>
     <div id="nova" role="status" hidden><span><b></b><span class="sub"></span></span><button id="atualizar">Atualizar agora</button></div>
@@ -497,13 +500,14 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
   <form id="formN" novalidate autocomplete="off">
     <div class="step"><h2 id="dlgNT">Nuvem</h2><button type="button" class="icon-btn" id="closeN" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="ligarN">
+      <p id="oiN" hidden><b>Traga seus dados do computador.</b> Preencha com o mesmo repositório, a mesma chave e a mesma senha que você usou no PC.</p>
       <p class="sub">Seus dados são embaralhados aqui com a sua senha e só depois vão para um repositório privado do seu GitHub. Sem a senha ninguém lê, nem o GitHub.</p>
       <label class="f"><span>Repositório privado (usuário/nome)</span><input id="repoN" autocomplete="off" spellcheck="false"></label>
       <label class="f"><span>Chave de acesso do GitHub</span><input id="tokenN" type="password" autocomplete="off"></label>
       <label class="f"><span>Senha dos dados (mínimo de 10 letras ou números)</span><input id="senhaN" type="password" autocomplete="new-password"></label>
       <label class="f" id="senha2Box" hidden><span>Repita a senha</span><input id="senha2N" type="password" autocomplete="new-password"></label>
       <p class="sub">Guarde bem essa senha: se perder, não dá para recuperar o que está na nuvem.</p>
-      <div id="escolhaN" hidden><p><b>Já existem dados nessa nuvem.</b> O que faço com os deste computador?</p><button type="button" class="ghost" data-e="nuvem">Usar os dados da nuvem</button><button type="button" class="ghost" data-e="pc">Enviar os deste computador no lugar</button></div>
+      <div id="escolhaN" hidden><p><b>Já existem dados nessa nuvem.</b> O que faço com os deste aparelho?</p><button type="button" class="ghost" data-e="nuvem">Usar os dados da nuvem</button><button type="button" class="ghost" data-e="pc">Enviar os deste aparelho no lugar</button></div>
       <p class="err" id="eN" role="alert"></p>
       <div class="actions"><button class="primary" id="saveN">Conectar</button></div>
     </div>
@@ -649,11 +653,13 @@ const KEY='prisma-prototipo';
 const EXEMPLO=JSON.stringify({items,fixed,invs,metas,pais,viagens,ritmo,contas,seq});
 function carregar(txt){const d=JSON.parse(txt);items=d.items;fixed=d.fixed;seq=d.seq;if(d.invs||d.real){invs=d.invs||[];metas=d.metas||[]}if(d.pais||d.real)pais=d.pais||[];viagens=d.viagens||[];ritmo=d.ritmo||{};icones=d.icones||{};perfis=d.perfis||{};categorias=d.categorias||{};copia=d.copia||'';contas=d.contas||[];poeCats()}
 /* no programa, os dados ficam em um arquivo do PC; no navegador, ficam no próprio navegador */
-const PC=window.PRISMA&&window.chrome?.webview;
+// no celular, quem guarda e o app de Android (celular/), com os mesmos recados do programa do PC
+const CEL=!!window.PrismaAndroid; if(CEL){window.PRISMA=JSON.parse(PrismaAndroid.inicio());document.documentElement.classList.add('cel')}
+const PC=window.PRISMA&&(CEL?{postMessage:m=>PrismaAndroid.receber(m),addEventListener:(q,f)=>{window.recebePrisma=s=>f({data:s})}}:window.chrome?.webview);
 let gravado=PC?window.PRISMA.dados:null, tema='dark', real=false;
 // planilha com uma aba por mês, igual à Contas; o programa grava em Documentos
 let planilhaEnviada=null;
-function planilha(){if(!PC||!real)return;
+function planilha(){if(!PC||!real||CEL)return;
   const serie=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))/864e5)+25569;
   const soMes=items.filter(t=>!t.viagem), ini=Math.min(NOW,...soMes.map(t=>ymOf(t.date)),...fixed.map(f=>ymOf(f.date)),...pais.map(t=>ymOf(t.date))), fim=Math.max(NOW,...soMes.map(t=>ymOf(t.date)+t.n-1),...pais.map(t=>ymOf(t.date)+(t.n||1)-1)), meses=[], todos=[];
   for(let q=ini;q<=fim;q++){const aba=mShort(q).toUpperCase()+"-"+p2(Math.floor(q/12)%100), cats=Object.fromEntries(GASTO.filter(c=>!CATS[c].minha).map(c=>[c,[]])), d1=dateIn(q,1);
@@ -712,12 +718,13 @@ const BANCOS=[[/^nu( ?bank| ?cripto| ?invest)?$/,'nubank','Nubank','#b45cff','#8
 let fBanco='';
 function bancoDe(onde){const s=chao(onde||'').trim();if(!s)return {k:'sem',nome:'Sem banco',d:'var(--sub)',l:'var(--sub)'};const b=BANCOS.find(x=>x[0].test(s));if(b)return {k:b[1],nome:b[2],d:b[3],l:b[4]};
   const cor='var(--n-'+CORES[[...s].reduce((n,ch)=>(n*31+ch.charCodeAt(0))%997,7)%CORES.length]+')';return {k:'x'+s.replace(/[^a-z0-9]/g,''),nome:onde.trim(),d:cor,l:cor}}
-// provento anotado sem investimento: só dá para saber o banco se o nome dele estiver escrito
-const bancoSolto=desc=>{const b=chao(desc).split(/\W+/).map(p=>BANCOS.find(x=>x[0].test(p))).find(Boolean);return b?b[1]:'sem'};
-function bancosDe(c){const m={};c.l.forEach(a=>{const b=bancoDe(fichaDe(a).onde);(m[b.k]??={...b,v:0,ks:[]}).v+=a.custo;m[b.k].ks.push(a.k)});return Object.values(m).sort((a,b)=>(a.k==='sem')-(b.k==='sem')||b.v-a.v)}
+// provento anotado sem investimento: vale o banco escrito no nome dele, ou o do investimento com que o nome começa
+const bancoSolto=(desc,l=carteira().l)=>{const s=chao(desc), b=s.split(/\W+/).map(p=>BANCOS.find(x=>x[0].test(p))).find(Boolean);if(b)return b[1];
+  const a=l.filter(a=>s.startsWith(chao(a.k.slice(a.k.indexOf('|')+1))+' ')).sort((x,y)=>y.k.length-x.k.length)[0];return a?bancoDe(fichaDe(a).onde).k:'sem'};
+function bancosDe(c){const m={};c.l.forEach(a=>{const b=bancoDe(fichaDe(a).onde);(m[b.k]??={...b,v:0,ks:[]}).v+=a.custo;m[b.k].ks.push(a.k)});if(tab==='rend'&&!m.sem&&invs.some(x=>!x.tipo&&bancoSolto(x.desc,c.l)==='sem'))m.sem={...bancoDe(''),v:0,ks:[]};return Object.values(m).sort((a,b)=>(a.k==='sem')-(b.k==='sem')||b.v-a.v)}
 const oBanco=()=>fBanco?bancosDe(carteira()).find(b=>b.k===fBanco)||(fBanco='',null):null;
 function cartB(){const b=oBanco();return b?carteira(invs.filter(x=>x.tipo?b.ks.includes(x.tipo+'|'+x.desc):bancoSolto(x.desc)===b.k)):carteira()}
-function filtroB(){const l=bancosDe(carteira());return l.length<2?'':'<div class="chips bancos" role="group" aria-label="Filtrar por banco">'+[{k:'',nome:'Todos os bancos'},...l].map(b=>'<button class="chip" data-banco="'+b.k+'" aria-pressed="'+(b.k===fBanco)+'"'+(b.k?' style="--be:'+b.d+';--bc:'+b.l+'"':'')+'>'+esc(b.nome)+'</button>').join('')+'</div>'+(fBanco==='sem'?'<p class="sub" style="margin:-6px 0 14px">Para dizer o banco destes, clique em um deles e depois em "Editar perfil".</p>':'')}
+function filtroB(){const l=bancosDe(carteira());return l.length<2?'':'<div class="chips bancos" role="group" aria-label="Filtrar por banco">'+[{k:'',nome:'Todos os bancos'},...l].map(b=>'<button class="chip" data-banco="'+b.k+'" aria-pressed="'+(b.k===fBanco)+'"'+(b.k?' style="--be:'+b.d+';--bc:'+b.l+'"':'')+'>'+esc(b.nome)+'</button>').join('')+'</div>'+(fBanco==='sem'?'<p class="sub" style="margin:-6px 0 14px">'+(l.some(b=>b.k==='sem'&&b.ks.length)?'Para dizer o banco destes, clique em um deles e depois em "Editar perfil".':'Rendimentos antigos, anotados sem dizer de qual investimento.')+'</p>':'')}
 function pintaBanco(){const r=document.documentElement, b=['financas','rend','ativo'].includes(tab)?oBanco():null;if(b&&b.k!=='sem'){r.dataset.banco=b.k;r.style.setProperty('--bd',b.d);r.style.setProperty('--bl',b.l)}else delete r.dataset.banco}
 $('#view').addEventListener('click',e=>{const b=e.target.closest('.chip[data-banco]');if(!b)return;fBanco=b.dataset.banco===fBanco?'':b.dataset.banco;fTipo='todos';render()});
 function financas(){
@@ -931,7 +938,7 @@ function abrirE(quem){const f=[...new Set(paisDe(ym,quem).filter(x=>x.t.fora||!x
   $('#dlgET').textContent='Texto para '+(quem==='mae'?'a mãe':'o pai'); $('#txtE').value=textoPais(ym,quem); $('#errE').textContent='';
   $('#infoE').textContent=f.length?'Não entrou no texto: '+f.join(', ')+'.':''; $('#dlgE').showModal(); $('#txtE').scrollTop=0; $('#copiarE').focus()}
 $('#closeE').onclick=()=>$('#dlgE').close(); $('#dlgE').addEventListener('click',e=>{if(e.target===$('#dlgE'))$('#dlgE').close()});
-$('#formE').onsubmit=e=>{e.preventDefault();const t=$('#txtE');t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}
+$('#formE').onsubmit=e=>{e.preventDefault();const t=$('#txtE');t.focus();t.select();let ok=CEL;if(CEL)PC.postMessage('copiar:'+t.value);else try{ok=document.execCommand('copy')}catch{}
   if(ok){$('#dlgE').close();toast('Texto copiado. Agora é só colar na conversa.')}else $('#errE').textContent='Não consegui copiar. O texto está selecionado: aperte Ctrl+C.'};
 let P={};
 function abrirP(o){P=Object.assign({id:null,quem:'mae',cents:0,n:1,fixa:false,fora:false},o);
@@ -1129,7 +1136,7 @@ function mensalFixa(){const c=carteira(), r=[];c.l.filter(a=>grupoDe(a.tipo)!=='
     ap+=s('aporte')-s('resgate');rt+=g;r.push([q,a.desc,[mShort(q).toUpperCase()+'-'+p2(Math.floor(q/12)%100),a.desc,s('aporte')||null,sal?sal.total:null,s('rend')||null,ap,rt,g,ap>0?(rt/ap*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'']])})});
   return r.sort((x,y)=>x[0]-y[0]||x[1].localeCompare(y[1])).map(x=>x[2])}
 function render(){document.documentElement.dataset.area=FIN.includes(tab)?'fin':tab==='viagem'?'viagem':tab==='pais'?'extra':tab==='resumo'?'resumo':'gastos';guardar(); if(tab==='viagem'&&!viagens.some(v=>v.id===vId))tab='pais'; const fin=FIN.includes(tab)||tab==='viagem', r=tab==='rend', de=r?primeiroRend():FIRST, ate=r?NOW:LAST; ym=Math.min(Math.max(ym,de),ate);
-  $('#reset').hidden=real; $('#plan').hidden=!PC||!real; $('#month').textContent=tab==='viagem'?'Viagem':fin&&!r?'Finanças':r?'Ano de '+Math.floor(ym/12):mFull(ym); $('#prev').hidden=$('#next').hidden=fin&&!r; const pas=r?q=>Math.floor(q/12):q=>q; $('#prev').disabled=pas(ym)<=pas(de); $('#next').disabled=pas(ym)>=pas(ate); $('#prev').setAttribute('aria-label',r?'Ano anterior':'Mês anterior'); $('#next').setAttribute('aria-label',r?'Próximo ano':'Próximo mês');
+  $('#reset').hidden=real; $('#plan').hidden=!PC||!real||CEL; $('#month').textContent=tab==='viagem'?'Viagem':fin&&!r?'Finanças':r?'Ano de '+Math.floor(ym/12):mFull(ym); $('#prev').hidden=$('#next').hidden=fin&&!r; const pas=r?q=>Math.floor(q/12):q=>q; $('#prev').disabled=pas(ym)<=pas(de); $('#next').disabled=pas(ym)>=pas(ate); $('#prev').setAttribute('aria-label',r?'Ano anterior':'Mês anterior'); $('#next').setAttribute('aria-label',r?'Próximo ano':'Próximo mês');
   $$('nav .tab').forEach(b=>(b.dataset.tab===tab||(b.dataset.tab==='lista'&&(tab==='fixos'||tab==='pais'||tab==='viagem'))||(b.dataset.tab==='financas'&&FIN.includes(tab)))?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const dv=contas.filter(avisando).length; $('#selo').hidden=!dv; $('#selo').textContent=dv; $('#selo').setAttribute('aria-label',dv+(dv===1?' conta para pagar':' contas para pagar'));
   pintaBanco(); $('#view').innerHTML=({resumo,lista,fixos,pais:telaPais,viagem:telaViagem,financas,rend,metas:telaMetas,ativo:telaAtivo})[tab](); if(tab==='ativo')desenhaAtivo();
@@ -1210,20 +1217,21 @@ if(PC&&window.PRISMA.versao){let pedi=false; const bt=$('#atualizar'), procurar=
     if(m.nova){$('#nova').hidden=false;$('#nova b').textContent='Prisma '+m.nova.versao+' disponível';$('#nova .sub').textContent=m.nova.notas||'';if(pedi)toast('Tem versão nova')}
     else if(m.erro){bt.disabled=false;bt.textContent='Atualizar agora';if(pedi||m.instalando)toast(m.erro)}
     else if(pedi)toast('Você já está na versão mais nova'); pedi=false});
-  bt.onclick=()=>{bt.disabled=true;bt.textContent='Baixando...';PC.postMessage('atualizar')};
+  bt.onclick=()=>{if(CEL){PC.postMessage('atualizar');return toast('Quando terminar de baixar, toque no arquivo e em Atualizar')}bt.disabled=true;bt.textContent='Baixando...';PC.postMessage('atualizar')};
+  if(CEL){$('#formN').append($('#versao'));$('#versao').addEventListener('click',()=>$('#dlgN').close())}
   procurar();setInterval(procurar,216e5)}
 $$('nav .tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;filter='todos';render();scrollTo(0,0)});
 $$('[data-home]').forEach(b=>b.onclick=()=>{tab='resumo';filter='todos';render();scrollTo(0,0)});
 $('#plan').onclick=()=>PC.postMessage('abrir-planilha');
 /* ---------- aviso para guardar uma cópia da planilha: "copia" é o dia do próximo aviso ---------- */
 const diaDe=(d,meses,dias)=>{const x=new Date(d.getFullYear(),d.getMonth()+meses,1);x.setDate(Math.min(d.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate())+dias);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())};
-function avisoCopia(d=new Date()){$('#copia').hidden=!PC||!real||diaDe(d,0,0)<copia}
+function avisoCopia(d=new Date()){$('#copia').hidden=!PC||!real||CEL||diaDe(d,0,0)<copia}
 $('#copia').onclick=e=>{const c=e.target.dataset.c;if(!c)return;if(c==='pasta')return PC.postMessage('mostrar-planilha');
   copia=diaDe(new Date(),c==='feita'?6:0,c==='feita'?0:7);guardar();avisoCopia();toast('Próximo aviso em '+copia.split('-').reverse().join('/'))};
 avisoCopia();setInterval(avisoCopia,36e5,undefined);
 /* ---------- nuvem ----------
    No repositório privado ficam só prisma.json (sal e teste da senha) e dados.enc (tudo embaralhado).
-   AES-GCM de 256 bits, chave tirada da senha com PBKDF2-SHA256. A chave e o acesso ficam neste PC, protegidos pelo Windows. */
+   AES-GCM de 256 bits, chave tirada da senha com PBKDF2-SHA256. A chave e o acesso ficam no aparelho, protegidos pelo Windows ou pelo Android. */
 const LISTAS=['items','fixed','invs','metas','pais','viagens','contas'], ITER=600000;
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}, unb64=s=>Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0));
 const Cofre={
@@ -1267,13 +1275,13 @@ async function sincroniza(){if(!N)return;if(ocupN){deNovoN=true;return}ocupN=tru
       const l=estadoN(), m=r?junta(baseN||r,l,r):l; if(!igualN(m,l))aplicaN(m);
       let sha=a?a.sha:null; if(!a||!igualN(m,r)){sha=await gravaN(c,'dados.enc',await Cofre.fecha(chaveN,JSON.stringify(m)),sha);if(N!==c)return;if(!sha)continue}
       baseN=m;N.sha=sha;PC.postMessage('base:'+JSON.stringify(m));guardaN();feito=true}
-    if(!feito)throw falhaN('Outro computador está gravando agora. Tento de novo sozinho.'); erroN='';horaN=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+    if(!feito)throw falhaN('Outro aparelho está gravando agora. Tento de novo sozinho.'); erroN='';horaN=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
   }catch(e){erroN=e.meu?e.message:'Algo deu errado na nuvem. Seus dados aqui estão salvos.';agendaN(60000)}
   finally{ocupN=false;pintaN();if(deNovoN){deNovoN=false;agendaN(1000)}}}
 function pintaN(){const b=$('#nuvem');b.hidden=!PC;b.classList.toggle('ligada',!!N);b.classList.toggle('ruim',!!(N&&erroN));$('#ligarN').hidden=!!N;$('#ligadaN').hidden=!N;if(N){$('#qualN').textContent=N.repo;$('#estadoN').textContent=ocupN?'Sincronizando...':erroN||(horaN?'Tudo igual às '+horaN+'. Sincroniza sozinha a cada mudança.':'Ainda não sincronizou nesta vez.');$('#agoraN').disabled=ocupN}}
 let espera=null;
 function limpaN(){['#tokenN','#senhaN','#senha2N'].forEach(s=>$(s).value='');$('#senha2Box').hidden=$('#escolhaN').hidden=true;$('#saveN').hidden=false;$('#eN').textContent='';espera=null}
-$('#nuvem').onclick=()=>{limpaN();pintaN();$('#dlgN').showModal()}; $('#closeN').onclick=()=>$('#dlgN').close(); $('#dlgN').addEventListener('close',limpaN);
+$('#nuvem').onclick=()=>{limpaN();pintaN();$('#dlgN').showModal()}; $('#closeN').onclick=()=>$('#dlgN').close(); $('#dlgN').addEventListener('close',()=>$('#dlgN').open||limpaN());
 $('#agoraN').onclick=()=>sincroniza();
 $('#sairN').onclick=()=>{N=null;baseN=null;chaveN=null;erroN='';clearTimeout(tN);guardaN();PC.postMessage('base:');pintaN();$('#dlgN').close();toast('Nuvem desconectada. Seus dados continuam aqui e lá')};
 $('#formN').onsubmit=async e=>{e.preventDefault();if(N||espera)return;const er=m=>$('#eN').textContent=m, repo=$('#repoN').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/(\.git)?\/*$/,''), token=$('#tokenN').value.trim(), senha=$('#senhaN').value;
@@ -1283,10 +1291,10 @@ async function ligaN(repo,token,senha,er){
   const bt=$('#saveN');bt.disabled=true;bt.textContent='Conectando...';er('');
   try{const c={repo,token}, r=await pedeN(c,'GET','');if(r.status===404)throw falhaN('Não achei esse repositório, ou a chave não tem acesso a ele.');if(!r.ok)throw falhaN('O GitHub respondeu com erro '+r.status+'.');if((await r.json()).private!==true)throw falhaN('Esse repositório é público. Use um privado.');
     const p=await leN(c,'prisma.json');let k;
-    if(!p){if(!real)throw falhaN('Essa nuvem está vazia, e este computador só tem o exemplo. Conecte primeiro o computador que tem seus dados.');
+    if(!p){if(!real)throw falhaN('Essa nuvem está vazia, e este aparelho só tem o exemplo. Conecte primeiro o aparelho que tem seus dados.');
       if($('#senha2Box').hidden){$('#senha2Box').hidden=false;$('#senha2N').focus();throw falhaN('É a primeira vez nesse repositório: repita a senha para confirmar.')} if($('#senha2N').value!==senha)throw falhaN('As duas senhas não estão iguais.');
       const sal=crypto.getRandomValues(new Uint8Array(16));k=await Cofre.tira(senha,sal,ITER);
-      if(!await gravaN(c,'prisma.json',new TextEncoder().encode(JSON.stringify({app:'Prisma',v:1,aviso:'Dados criptografados pelo Prisma. Sem a senha, não dá para ler.',kdf:'PBKDF2-SHA256',iter:ITER,sal:b64(sal),teste:b64(await Cofre.fecha(k,'prisma-ok'))},null,2)),null))throw falhaN('Outro computador criou a nuvem agora mesmo. Tente de novo.')}
+      if(!await gravaN(c,'prisma.json',new TextEncoder().encode(JSON.stringify({app:'Prisma',v:1,aviso:'Dados criptografados pelo Prisma. Sem a senha, não dá para ler.',kdf:'PBKDF2-SHA256',iter:ITER,sal:b64(sal),teste:b64(await Cofre.fecha(k,'prisma-ok'))},null,2)),null))throw falhaN('Outro aparelho criou a nuvem agora mesmo. Tente de novo.')}
     else{const m=JSON.parse(new TextDecoder().decode(p.bytes));k=await Cofre.tira(senha,unb64(m.sal),m.iter);let ok=false;try{ok=await Cofre.abre(k,unb64(m.teste))==='prisma-ok'}catch{}if(!ok)throw falhaN('Senha errada: ela não abre os dados dessa nuvem.')}
     const d=await leN(c,'dados.enc');let rem=null;if(d)try{rem=JSON.parse(await Cofre.abre(k,d.bytes))}catch{throw falhaN('Não consegui abrir os dados dessa nuvem. Nada foi mudado.')}
     c.chave=b64(new Uint8Array(await crypto.subtle.exportKey('raw',k)));
@@ -1296,12 +1304,17 @@ async function ligaN(repo,token,senha,er){
 function terminaN(o,quem){PC.postMessage('antes-da-nuvem');N={...o.c,sha:o.sha||null};chaveN=null;erroN='';baseN=o.rem;
   if(o.rem&&quem==='nuvem'){aplicaN(o.rem)}
   else if(o.rem){seq=Math.max(seq,o.rem.seq);baseN=null;N.trocar=true}
-  guardaN();$('#dlgN').close();toast('Nuvem conectada');N.trocar?enviaTudoN():sincroniza()}
+  guardaN();$('#dlgN').close();limpaN();toast('Nuvem conectada');N.trocar?enviaTudoN():sincroniza()}
 // "enviar os deste computador": o que estava na nuvem fica só no histórico do repositório
 async function enviaTudoN(){ocupN=true;pintaN();try{const c=N,k=await crypto.subtle.importKey('raw',unb64(c.chave),{name:'AES-GCM'},false,['encrypt','decrypt']), m=estadoN(), a=await leN(c,'dados.enc'), sha=await gravaN(c,'dados.enc',await Cofre.fecha(k,JSON.stringify(m)),a&&a.sha);if(!sha)throw 0;delete N.trocar;baseN=m;N.sha=sha;PC.postMessage('base:'+JSON.stringify(m));guardaN()}catch(e){N=null;guardaN();toast('Não consegui enviar. Conecte de novo');}finally{ocupN=false;pintaN();agendaN(1000)}}
 $('#escolhaN').onclick=e=>{const q=e.target.dataset.e;if(q&&espera){const o=espera;espera=null;terminaN(o,q)}};
 if(N&&N.trocar){N=null;guardaN()} pintaN();agendaN(1200);setInterval(()=>agendaN(0),120000);addEventListener('focus',()=>agendaN(500));
 /* ---------- virou o dia com o app aberto: recarrega com a data nova, nunca no meio de um lançamento ---------- */
+if(CEL){$('#oiN').hidden=!!N||real; if(!N&&!real)$('#nuvem').click();
+  // botao voltar do Android: fecha a janela aberta, depois volta ao resumo; false = sair do app
+  window.voltarPrisma=()=>{const d=$$('dialog[open]').pop();if(d){d.close();return true} if(tab==='resumo')return false; tab=tab==='ativo'?'financas':'resumo';filter='todos';render();scrollTo(0,0);return true};
+  // saiu do app: envia o que falta antes de o Android congelar; voltou: busca o que mudou no PC
+  document.addEventListener('visibilitychange',()=>{if(!N)return;if(!document.hidden)agendaN(300);else if(!baseN||!igualN(estadoN(),baseN))sincroniza()})}
 let virou=false; function viraDia(){if(!PC||virou||diaDe(new Date(),0,0)===TODAY||$('dialog[open]'))return;virou=true;guardar();PC.postMessage('novo-dia')}
 setInterval(viraDia,30000);addEventListener('focus',viraDia);
 $('#theme').onclick=()=>{tema=tema==='dark'?'light':'dark';document.documentElement.dataset.theme=tema;guardar()};

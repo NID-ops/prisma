@@ -14,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Prisma")]
 [assembly: AssemblyProduct("Prisma")]
 [assembly: AssemblyDescription("Finanças pessoais")]
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.8.1.0")]
+[assembly: AssemblyFileVersion("1.8.1.0")]
 
 // Janela do Prisma: mostra as telas (pasta "telas") e guarda os dados em um arquivo no PC.
 class Janela : Form

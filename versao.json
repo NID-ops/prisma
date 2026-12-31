@@ -1,6 +1,6 @@
 {
-    "versao":  "1.4.0",
-    "notas":  "Nuvem: seus dados criptografados com a sua senha, para usar em mais de um computador.",
-    "arquivo":  "Prisma-1.4.0.zip",
-    "sha256":  "dedf8000024ba5b57c6ed6834a7e0d64b39e13802a017d6bc14601def4566988"
+    "versao":  "1.5.0",
+    "notas":  "Perfil de cada investimento com gráficos, filtro por banco com a cor de cada um e categorias suas nos gastos.",
+    "arquivo":  "Prisma-1.5.0.zip",
+    "sha256":  "fe2ce74138ee623705a90ff640bdccddc2c4c8b4313193c153b251406a5c3909"
 }

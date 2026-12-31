@@ -1,6 +1,6 @@
 {
-    "versao":  "1.8.0",
-    "notas":  "Investimentos: quanto você investiu, quanto vale hoje e a diferença, no total e em cada um.",
-    "arquivo":  "Prisma-1.8.0.zip",
-    "sha256":  "787efee52bb753039ff5796a2e15fda62ca4a1859e4fbc728d298a8fcd66c177"
+    "versao":  "1.8.1",
+    "notas":  "Celular: sem zoom sozinho, botão no lugar e textos e datas mais curtos.",
+    "arquivo":  "Prisma-1.8.1.zip",
+    "sha256":  "3474c69f94e7ed4fca8325bde16bd2c9cdae3cf68ae66a11bbb69a42751cd182"
 }

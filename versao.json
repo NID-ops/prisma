@@ -1,6 +1,6 @@
 {
-    "versao":  "1.3.0",
-    "notas":  "Avisos de contas para pagar.",
-    "arquivo":  "Prisma-1.3.0.zip",
-    "sha256":  "10e505644b0d10b841090d9351d73c2042b79c3b727ae60414a2973d569e1079"
+    "versao":  "1.4.0",
+    "notas":  "Nuvem: seus dados criptografados com a sua senha, para usar em mais de um computador.",
+    "arquivo":  "Prisma-1.4.0.zip",
+    "sha256":  "dedf8000024ba5b57c6ed6834a7e0d64b39e13802a017d6bc14601def4566988"
 }

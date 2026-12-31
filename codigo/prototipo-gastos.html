@@ -477,7 +477,7 @@ label.f input,label.f select{width:100%;min-width:0;min-height:46px;padding:0 12
     <label class="check" id="somaBoxA"><input type="checkbox" id="somaA"><span>Somar também nas minhas contas fixas</span></label>
     <p class="err" id="eA" role="alert"></p>
     <p class="sub" id="infoA"></p>
-    <button type="button" class="link" id="volta1A"></button>
+    <button type="button" class="link" id="paga1A"></button><button type="button" class="link" id="volta1A"></button>
     <div class="actions"><button type="button" class="ghost del" id="delA">Excluir</button><button class="primary" id="saveA"></button></div>
   </form>
 </dialog>
@@ -1108,15 +1108,15 @@ const proxConta=c=>dateIn(mesConta(c),+c.date.slice(8)), emOrdem=()=>[...contas]
 const faltamDias=d=>{const n=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8));return Math.round((n(d)-n(TODAY))/864e5)}, avisando=c=>faltamDias(proxConta(c))<=c.avisa;
 const quandoVence=d=>{const n=faltamDias(d);return n<-1?'Venceu há '+-n+' dias':n===-1?'Venceu ontem':n===0?'Vence hoje':n===1?'Vence amanhã':'Vence em '+n+' dias'};
 function linhaConta(c,todas){const d=proxConta(c), tarde=faltamDias(d)<0;
-  return '<div class="conta"><button class="row" data-conta="'+c.id+'">'+iconeDe(c.desc,'fixos')+'<span class="txt"><b>'+esc(c.desc)+'</b><span class="sub"><span'+(tarde?' class="tarde"':'')+'>'+quandoVence(d)+'</span>, '+diaMes(d)+(todas?' · '+CADA[c.cada]+' · avisa '+AVISA[c.avisa]:'')+'</span></span>'+(c.total?'<span class="num">'+brl(c.total)+'</span>':'')+'</button><button class="pago" data-pago="'+c.id+'" aria-label="Marcar '+esc(c.desc)+' de '+mName(ymOf(d))+' como paga">Paguei</button></div>'}
+  return '<div class="conta"><button class="row" data-conta="'+c.id+'">'+iconeDe(c.desc,'fixos')+'<span class="txt"><b>'+esc(c.desc)+'</b><span class="sub"><span'+(tarde?' class="tarde"':'')+'>'+quandoVence(d)+'</span>, '+diaMes(d)+(todas?' · '+CADA[c.cada]+' · avisa '+AVISA[c.avisa]:'')+'</span></span>'+(c.total?'<span class="num">'+brl(c.total)+'</span>':'')+'</button>'+(avisando(c)?'<button class="pago" data-pago="'+c.id+'" aria-label="Marcar '+esc(c.desc)+' de '+mName(ymOf(d))+' como paga">Paguei</button>':'')+'</div>'}
 function avisosTopo(){const l=emOrdem().filter(avisando);return l.length?'<section class="panel topoC"><div class="head"><h2>Contas para pagar</h2><b class="num">'+l.length+'</b></div>'+l.map(c=>linhaConta(c)).join('')+'</section>':''}
 function proximasContas(){const l=emOrdem().filter(c=>!avisando(c));return '<section class="panel"><div class="head"><h2>Próximas contas</h2>'+(contas.length?'<button class="link" data-goto="fixos">Ver todas</button>':'')+'</div>'+(l.slice(0,4).map(c=>linhaConta(c)).join('')||'<p class="sub">'+(contas.length?'Nenhuma outra por enquanto.':'Cadastre aluguel, luz, internet e outras, e eu aviso antes de vencer.')+'</p>')+'<button class="link" data-nc="1">Adicionar conta</button></section>'}
-const todasContas=()=>'<section class="panel" style="margin-top:16px"><div class="head"><h2>Avisos de contas</h2></div><p class="sub">Só lembram do vencimento, não somam nos gastos. Clique em uma conta para mudar.</p>'+emOrdem().map(c=>linhaConta(c,true)).join('')+'<button class="link" data-nc="1">Adicionar conta</button></section>';
+const todasContas=()=>'<section class="panel" style="margin-top:16px"><div class="head"><h2>Avisos de contas</h2></div><p class="sub">Só lembram do vencimento, não somam nos gastos. O botão Paguei aparece junto com o aviso. Clique em uma conta para mudar ou para marcar um pagamento adiantado.</p>'+emOrdem().map(c=>linhaConta(c,true)).join('')+'<button class="link" data-nc="1">Adicionar conta</button></section>';
 let L={};
 const somada=n=>fixed.find(f=>f.kind==='fixo'&&chao(f.desc)===chao(n)&&(f.ate==null||f.ate>=NOW));
 function abrirA(c){L=c||{}; $('#dlgAT').textContent=L.id?'Editar conta':'Nova conta'; $('#saveA').textContent=L.id?'Salvar':'Criar aviso'; $('#delA').hidden=!L.id; $('#nomeA').value=L.desc||''; $('#dateA').value=L.id?proxConta(L):''; $('#valA').value=L.total?brl(L.total):'';
   $('#cadaA').value=L.cada||1; $('#avisaA').value=L.avisa??3; $('#somaA').checked=false; $('#eA').textContent='';
-  const u=L.id&&L.pagas.length?Math.max(...L.pagas):null; $('#volta1A').hidden=u==null; $('#volta1A').textContent=u==null?'':'Desmarcar '+mName(u)+' como paga'; pintarA(); $('#dlgA').showModal(); $('#nomeA').focus()}
+  const u=L.id&&L.pagas.length?Math.max(...L.pagas):null; $('#volta1A').hidden=u==null; $('#volta1A').textContent=u==null?'':'Desmarcar '+mName(u)+' como paga'; $('#paga1A').hidden=!L.id||avisando(L); $('#paga1A').textContent=L.id?'Já paguei a de '+mName(mesConta(L)):''; pintarA(); $('#dlgA').showModal(); $('#nomeA').focus()}
 function pintarA(){const f=somada($('#nomeA').value.trim()), mensal=$('#cadaA').value==='1', d=$('#dateA').value, n=+$('#avisaA').value; $('#somaBoxA').hidden=!mensal||!!f;
   $('#infoA').textContent=[d&&faltamDias(d)>=n?'O primeiro aviso aparece em '+diaMes(diaDe(new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),0,-n))+'.':'',f?'Esta conta já soma nas suas contas fixas, por '+brl(f.total)+'.':''].filter(Boolean).join(' ')}
 $('#cadaA').innerHTML=Object.entries(CADA).map(([v,t])=>'<option value="'+v+'">'+cap(t)+'</option>').join(''); $('#avisaA').innerHTML=Object.entries(AVISA).map(([v,t])=>'<option value="'+v+'">'+cap(t)+'</option>').join('');
@@ -1128,10 +1128,12 @@ $('#formA').onsubmit=e=>{e.preventDefault(); const desc=$('#nomeA').value.trim()
   contas=L.id?contas.map(x=>x.id===o.id?o:x):[...contas,o]; if(soma)fixed=[...fixed,{id:seq++,desc,total,kind:'fixo',date}];
   $('#dlgA').close();render();toast((L.id?'Salvo: ':'Aviso criado: ')+desc,old)};
 $('#delA').onclick=()=>{const old=snap();contas=contas.filter(x=>x.id!==L.id);$('#dlgA').close();render();toast('Aviso excluído: '+L.desc+(somada(L.desc)?'. A conta fixa continua':''),old)};
+function pagaConta(c){const old=snap(), q=mesConta(c), n={...c,pagas:[...c.pagas,q]};contas=contas.map(x=>x.id===c.id?n:x);render();toast(c.desc+' de '+mName(q)+': paga. A próxima vence em '+diaMes(proxConta(n)),old)}
+$('#paga1A').onclick=()=>{const c=contas.find(x=>x.id===L.id);$('#dlgA').close();if(c)pagaConta(c)};
 $('#volta1A').onclick=()=>{const old=snap(), u=Math.max(...L.pagas);contas=contas.map(x=>x.id===L.id?{...x,pagas:x.pagas.filter(q=>q!==u)}:x);$('#dlgA').close();render();toast(L.desc+' de '+mName(u)+' voltou para pagar',old)};
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-nc],[data-conta],[data-pago]');if(!b)return;const d=b.dataset;
   if(d.nc)abrirA(); else if(d.conta)abrirA(contas.find(x=>x.id==d.conta));
-  else{const old=snap(), c=contas.find(x=>x.id==d.pago), q=mesConta(c), n={...c,pagas:[...c.pagas,q]};contas=contas.map(x=>x.id===c.id?n:x);render();toast(c.desc+' de '+mName(q)+': paga. A próxima vence em '+diaMes(proxConta(n)),old)}});
+  else{const c=contas.find(x=>x.id==d.pago);if(c&&avisando(c))pagaConta(c)}});
 /* ---------- acompanhamento do mês: quem paga, quando paga e o que falta preencher ---------- */
 const RITMO={0:'rende no saldo',1:'paga todo mês',2:'paga a cada 2 meses',3:'paga a cada 3 meses',6:'paga a cada 6 meses',12:'paga uma vez por ano'};
 const movsDe=k=>invs.filter(x=>x.tipo+'|'+x.desc===k), temSaldo=a=>grupoDe(a.tipo)!=='variavel'||a.tipo==='cripto';

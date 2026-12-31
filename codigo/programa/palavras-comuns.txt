@@ -20,3 +20,4 @@ Teclado
 Tenis
 Tesouro Direto
 Uber
+Mercado
